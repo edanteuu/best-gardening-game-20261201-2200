@@ -43,28 +43,28 @@ export function shopRowRect(index) {
   const p = LAYOUT.shopPanel;
   const col = index % 2;
   const row = Math.floor(index / 2);
-  return { x: p.x + 12 + col * 178, y: p.y + 64 + row * 30, w: 170, h: 27 };
+  return { x: p.x + 11 + col * 163, y: p.y + 60 + row * 31, w: 156, h: 29 };
 }
 export function buyButtonRect(index) {
   const row = shopRowRect(index);
-  return { x: row.x + row.w - 50, y: row.y + 3, w: 44, h: 21 };
+  return { x: row.x + row.w - 47, y: row.y + 3, w: 42, h: 23 };
 }
 export function orderRowRect(index) {
   const p = LAYOUT.shopPanel;
-  return { x: p.x + 12, y: p.y + 330 + index * 33, w: p.w - 24, h: 30 };
+  return { x: p.x + 11, y: p.y + 324 + index * 34, w: p.w - 22, h: 31 };
 }
 export function fulfilButtonRect(index) {
   const row = orderRowRect(index);
-  return { x: row.x + row.w - 86, y: row.y + 4, w: 80, h: 22 };
+  return { x: row.x + row.w - 84, y: row.y + 4, w: 78, h: 23 };
 }
 export function sellButtonRect() {
-  return { x: LAYOUT.shopPanel.x + 12, y: LAYOUT.shopPanel.y + 436, w: 168, h: 34 };
+  return { x: LAYOUT.shopPanel.x + 11, y: LAYOUT.shopPanel.y + 430, w: 156, h: 34 };
 }
 export function shipButtonRect() {
-  return { x: LAYOUT.shopPanel.x + 192, y: LAYOUT.shopPanel.y + 436, w: 168, h: 34 };
+  return { x: LAYOUT.shopPanel.x + 173, y: LAYOUT.shopPanel.y + 430, w: 156, h: 34 };
 }
 export function canUpgradeButtonRect() {
-  return { x: LAYOUT.shopPanel.x + 192, y: LAYOUT.shopPanel.y + 478, w: 168, h: 24 };
+  return { x: LAYOUT.shopPanel.x + 173, y: LAYOUT.shopPanel.y + 470, w: 156, h: 25 };
 }
 export function restartButtonRect() {
   return { x: 540, y: 560, w: 200, h: 52 };
@@ -124,55 +124,61 @@ function drawCalendarStrip(ctx, state) {
   panel(ctx, cal.x, cal.y, cal.w, cal.h);
   const season = seasonOfDay(state.day);
   ctx.fillStyle = INK;
-  ctx.font = 'bold 17px Georgia, serif';
+  ctx.font = 'bold 19px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText('Sprout & Ember — Emberwick Allotments', cal.x + 14, cal.y + 24);
+  ctx.fillText('Sprout & Ember', cal.x + 14, cal.y + 25);
+  ctx.font = 'bold 12px Georgia, serif';
+  ctx.fillStyle = '#7a5a2e';
+  ctx.fillText('Emberwick Allotments', cal.x + 172, cal.y + 25);
   const daysLeft = SEASON_DAYS - state.day;
   const weatherName = state.weather === 'sunny' ? 'Sunny' : state.weather === 'rain' ? 'Rainy' : 'Cloudy';
-  ctx.font = 'bold 12.5px Georgia, serif';
+  ctx.font = 'bold 14px Georgia, serif';
   ctx.fillStyle = season.color;
-  ctx.fillText(`Day ${Math.min(state.day, SEASON_DAYS)} · ${season.title} · ${weatherName}`, cal.x + 14, cal.y + 44);
+  const dayLine = `Day ${Math.min(state.day, SEASON_DAYS)} · ${season.title} · ${weatherName}`;
+  ctx.fillText(dayLine, cal.x + 14, cal.y + 48);
+  const dayLineW = ctx.measureText(dayLine).width;
   ctx.fillStyle = '#7a5a2e';
-  ctx.font = '11.5px Georgia, serif';
-  ctx.fillText(`${daysLeft === 0 ? 'Festival day!' : `Festival in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`} · ${state.event.name}`, cal.x + 230, cal.y + 44);
+  ctx.font = 'bold 11.5px Georgia, serif';
+  ctx.fillText(`${daysLeft === 0 ? 'Festival day!' : `Festival in ${daysLeft}d`} · ${state.event.name}`, cal.x + 24 + dayLineW, cal.y + 48);
 
-  // 28 day cells in four season bands, each band labelled — the season's calendar at a glance.
-  const cellW = 26;
-  const cellStep = 28.5;
-  const startX = cal.x + 414;
+  // 28 day cells in four season bands, each band labelled — big numerals so the
+  // season's calendar reads at a glance even at thumbnail size.
+  const cellW = 27.5;
+  const cellStep = 29.5;
+  const startX = cal.x + 400;
   SEASONS.forEach((bandSeason, bandIndex) => {
     const bandX = startX + bandIndex * 7 * cellStep - 3;
     const bandW = 7 * cellStep - 2;
     ctx.fillStyle = bandSeason.soft;
-    roundRect(ctx, bandX, cal.y + 6, bandW, 50, 6); ctx.fill();
+    roundRect(ctx, bandX, cal.y + 5, bandW, 56, 6); ctx.fill();
     ctx.fillStyle = bandSeason.color;
-    ctx.font = 'bold 11px Georgia, serif';
+    ctx.font = 'bold 12px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText(bandSeason.name.toUpperCase(), bandX + bandW / 2, cal.y + 15);
+    ctx.fillText(bandSeason.name.toUpperCase(), bandX + bandW / 2, cal.y + 16);
   });
   for (let day = 1; day <= SEASON_DAYS; day++) {
     const cx = startX + (day - 1) * cellStep;
-    const cy = cal.y + 18;
+    const cy = cal.y + 20;
     const isToday = day === state.day;
     const isPast = day < state.day;
     const isFestival = day === SEASON_DAYS;
     ctx.fillStyle = isToday ? '#ffc93c' : isFestival ? '#e86a5e' : isPast ? '#d8c9a8' : '#fffdf4';
-    roundRect(ctx, cx, cy, cellW, 34, 5); ctx.fill();
+    roundRect(ctx, cx, cy, cellW, 37, 5); ctx.fill();
     ctx.strokeStyle = isToday ? '#b5651d' : '#c9b183';
-    ctx.lineWidth = isToday ? 2.4 : 1;
-    roundRect(ctx, cx, cy, cellW, 34, 5); ctx.stroke();
+    ctx.lineWidth = isToday ? 2.6 : 1;
+    roundRect(ctx, cx, cy, cellW, 37, 5); ctx.stroke();
     ctx.fillStyle = isFestival ? '#fff8e7' : INK;
-    ctx.font = `bold ${isToday ? 15 : 12.5}px Georgia, serif`;
+    ctx.font = `bold ${isToday ? 17 : 14}px Georgia, serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(isFestival ? '★' : String(day), cx + cellW / 2, cy + 15);
+    ctx.fillText(isFestival ? '★' : String(day), cx + cellW / 2, cy + 17);
     if (isPast) {
       ctx.strokeStyle = '#7a9a3a';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(cx + 7, cy + 25); ctx.lineTo(cx + 11, cy + 29); ctx.lineTo(cx + 19, cy + 20);
+      ctx.moveTo(cx + 7, cy + 27); ctx.lineTo(cx + 11.5, cy + 32); ctx.lineTo(cx + 20, cy + 22);
       ctx.stroke();
     } else if (isToday) {
-      drawWeatherIcon(ctx, state.weather, cx + cellW / 2, cy + 26, 0.34);
+      drawWeatherIcon(ctx, state.weather, cx + cellW / 2, cy + 28, 0.38);
     }
   }
 }
@@ -189,25 +195,25 @@ function drawShopPanel(ctx, state) {
   panel(ctx, p.x, p.y, p.w, p.h);
   const season = seasonOfDay(state.day);
   ctx.fillStyle = INK;
-  ctx.font = 'bold 16px Georgia, serif';
+  ctx.font = 'bold 17px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText('Seed Shop — 16 crops', p.x + 14, p.y + 24);
-  ctx.font = 'bold 11px Georgia, serif';
+  ctx.fillText('Seed Shop — 16 crops', p.x + 12, p.y + 25);
+  ctx.font = 'bold 9px Georgia, serif';
   ctx.fillStyle = '#3d7d27';
-  ctx.fillText(almanacHeadlineToday(CROP_CATALOG, state.day, state.seed), p.x + 186, p.y + 24);
+  ctx.fillText(almanacHeadlineToday(CROP_CATALOG, state.day, state.seed), p.x + 180, p.y + 25);
 
   // Season banner with the three-day forecast.
   ctx.fillStyle = season.soft;
-  roundRect(ctx, p.x + 12, p.y + 32, p.w - 24, 26, 6); ctx.fill();
+  roundRect(ctx, p.x + 11, p.y + 31, p.w - 22, 27, 6); ctx.fill();
   ctx.fillStyle = season.color;
   ctx.font = 'bold 12.5px Georgia, serif';
-  ctx.fillText(`${season.title}: ${season.name} crops pay ×1.5`, p.x + 20, p.y + 49);
+  ctx.fillText(`${season.title}: ${season.name} crops pay ×1.5`, p.x + 19, p.y + 49);
   const forecast = forecastForDay(state.day, state.seed);
   forecast.forEach((entry, i) => {
-    const fx = p.x + 268 + i * 34;
-    if (entry.weather) drawWeatherIcon(ctx, entry.weather, fx, p.y + 44, 0.55);
+    const fx = p.x + 252 + i * 30;
+    if (entry.weather) drawWeatherIcon(ctx, entry.weather, fx, p.y + 42, 0.62);
     ctx.fillStyle = '#7a5a2e';
-    ctx.font = '9px Georgia, serif';
+    ctx.font = 'bold 9.5px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText(entry.day > 28 ? '★' : `d${entry.day}`, fx, p.y + 57);
     ctx.textAlign = 'left';
@@ -221,33 +227,36 @@ function drawShopPanel(ctx, state) {
     ctx.strokeStyle = state.selectedCropId === crop.id ? '#e09a00' : inSeason ? SEASONS[crop.season].color : '#e2d3ac';
     ctx.lineWidth = state.selectedCropId === crop.id ? 2.2 : inSeason ? 1.8 : 1;
     roundRect(ctx, row.x, row.y, row.w, row.h, 6); ctx.stroke();
-    cropDot(ctx, crop, row.x + 13, row.y + 14, 7);
+    // A season-coloured spine on the row's left edge: which season rewards this crop.
+    ctx.fillStyle = SEASONS[crop.season].color;
+    roundRect(ctx, row.x + 2.5, row.y + 4, 4.5, row.h - 8, 2); ctx.fill();
+    cropDot(ctx, crop, row.x + 16, row.y + 15, 8.4);
     ctx.fillStyle = INK;
-    ctx.font = 'bold 11.5px Georgia, serif';
+    ctx.font = 'bold 12.5px Georgia, serif';
     ctx.textAlign = 'left';
-    ctx.fillText(crop.name, row.x + 24, row.y + 12);
-    ctx.font = 'bold 9.5px Georgia, serif';
+    ctx.fillText(crop.name, row.x + 28, row.y + 13);
+    ctx.font = 'bold 10.5px Georgia, serif';
     const arrow = trendArrowForCropOnDay(crop, state.day, state.seed);
     ctx.fillStyle = arrow === '▲' ? '#3d7d27' : arrow === '▼' ? '#b02a22' : '#7a5a2e';
-    ctx.fillText(`${crop.growDays}d${crop.regrows ? '↻' : ''}${crop.needsTrellis ? ' ⩜' : ''} · ${SEASONS[crop.season].name} · ${almanacSellPriceToday(crop, state.day, state.seed)}c ${arrow} · ×${state.seeds[crop.id]}`, row.x + 24, row.y + 23);
+    ctx.fillText(`${crop.growDays}d${crop.regrows ? '↻' : ''}${crop.needsTrellis ? ' ⩜' : ''} · ${almanacSellPriceToday(crop, state.day, state.seed)}c${arrow} · ×${state.seeds[crop.id]}`, row.x + 28, row.y + 25);
     const buy = buyButtonRect(i);
     const afford = state.coins >= crop.seedPrice;
     ctx.fillStyle = afford ? '#57a639' : '#b8b8ae';
     roundRect(ctx, buy.x, buy.y, buy.w, buy.h, 5); ctx.fill();
     ctx.fillStyle = '#fff8e7';
-    ctx.font = 'bold 11px Georgia, serif';
+    ctx.font = 'bold 12px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`${crop.seedPrice}c`, buy.x + buy.w / 2, buy.y + 15);
+    ctx.fillText(`${crop.seedPrice}c`, buy.x + buy.w / 2, buy.y + 16);
   });
 
   // Village order board.
   ctx.fillStyle = INK;
-  ctx.font = 'bold 15px Georgia, serif';
+  ctx.font = 'bold 16px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText('Village Orders', p.x + 14, p.y + 320);
-  ctx.font = '11px Georgia, serif';
+  ctx.fillText('Village Orders', p.x + 12, p.y + 316);
+  ctx.font = 'bold 11.5px Georgia, serif';
   ctx.fillStyle = '#7a5a2e';
-  ctx.fillText(`premium pay · ${state.ordersDone} filled`, p.x + 150, p.y + 320);
+  ctx.fillText(`premium pay · ${state.ordersDone} filled`, p.x + 148, p.y + 316);
   state.orders.forEach((order, i) => {
     const row = orderRowRect(i);
     const crop = CROP_BY_ID[order.cropId];
@@ -257,21 +266,21 @@ function drawShopPanel(ctx, state) {
     ctx.strokeStyle = ready ? '#57a639' : '#e2d3ac';
     ctx.lineWidth = ready ? 2 : 1;
     roundRect(ctx, row.x, row.y, row.w, row.h, 6); ctx.stroke();
-    cropDot(ctx, crop, row.x + 14, row.y + 16, 7);
+    cropDot(ctx, crop, row.x + 15, row.y + 16, 8.4);
     ctx.fillStyle = INK;
-    ctx.font = 'bold 11.5px Georgia, serif';
-    ctx.fillText(order.done ? `${order.regular} — filled ✓` : `${order.regular}: ${order.qty}× ${crop.name}`, row.x + 26, row.y + 14);
-    ctx.font = '10px Georgia, serif';
+    ctx.font = 'bold 12.5px Georgia, serif';
+    ctx.fillText(order.done ? `${order.regular} — filled ✓` : `${order.regular}: ${order.qty}× ${crop.name}`, row.x + 28, row.y + 14);
+    ctx.font = 'bold 10.5px Georgia, serif';
     ctx.fillStyle = '#7a5a2e';
-    ctx.fillText(order.done ? 'thank you!' : `basket ${orderProgressInBasket(state, order)}/${order.qty} · pays ${orderRewardToday(state, order)}c`, row.x + 26, row.y + 26);
+    ctx.fillText(order.done ? 'thank you!' : `basket ${orderProgressInBasket(state, order)}/${order.qty} · pays ${orderRewardToday(state, order)}c`, row.x + 28, row.y + 27);
     if (!order.done) {
       const fulfil = fulfilButtonRect(i);
       ctx.fillStyle = ready ? '#57a639' : '#b8b8ae';
       roundRect(ctx, fulfil.x, fulfil.y, fulfil.w, fulfil.h, 5); ctx.fill();
       ctx.fillStyle = '#fff8e7';
-      ctx.font = 'bold 11px Georgia, serif';
+      ctx.font = 'bold 12px Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Fulfil', fulfil.x + fulfil.w / 2, fulfil.y + 16);
+      ctx.fillText('Fulfil', fulfil.x + fulfil.w / 2, fulfil.y + 17);
       ctx.textAlign = 'left';
     }
   });
@@ -281,7 +290,7 @@ function drawShopPanel(ctx, state) {
   ctx.fillStyle = basketTotal(state) > 0 ? '#e09a00' : '#b8b8ae';
   roundRect(ctx, sell.x, sell.y, sell.w, sell.h, 7); ctx.fill();
   ctx.fillStyle = '#fff8e7';
-  ctx.font = 'bold 13.5px Georgia, serif';
+  ctx.font = 'bold 14.5px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText(`Sell basket · ${basketSellValue(state)}c`, sell.x + sell.w / 2, sell.y + 23);
   const ship = shipButtonRect();
@@ -292,31 +301,27 @@ function drawShopPanel(ctx, state) {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = INK;
-  ctx.font = 'bold 12px Georgia, serif';
-  ctx.fillText(`Feats ${state.feats.length}/${GARDEN_FEATS.length}`, p.x + 14, p.y + 488);
-  ctx.font = '10.5px Georgia, serif';
+  ctx.font = 'bold 13px Georgia, serif';
+  ctx.fillText(`Feats ${state.feats.length}/${GARDEN_FEATS.length}`, p.x + 12, p.y + 482);
+  ctx.font = 'bold 11px Georgia, serif';
   ctx.fillStyle = '#7a5a2e';
-  ctx.fillText(`compost ×${state.compost} · golden ×${state.goldenHarvested}`, p.x + 14, p.y + 502);
+  ctx.fillText(`compost ×${state.compost} · golden ×${state.goldenHarvested}`, p.x + 12, p.y + 497);
   const upgrade = canUpgradeButtonRect();
   const nextCost = CAN_UPGRADE_COSTS[state.canLevel];
   ctx.fillStyle = nextCost && state.coins >= nextCost ? '#5b8db8' : '#b8b8ae';
   roundRect(ctx, upgrade.x, upgrade.y, upgrade.w, upgrade.h, 6); ctx.fill();
   ctx.fillStyle = '#fff8e7';
-  ctx.font = 'bold 11.5px Georgia, serif';
+  ctx.font = 'bold 12.5px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText(nextCost ? `Bigger can · ${nextCost}c` : 'Largest can ✓', upgrade.x + upgrade.w / 2, upgrade.y + 17);
+  ctx.fillText(nextCost ? `Bigger can · ${nextCost}c` : 'Largest can ✓', upgrade.x + upgrade.w / 2, upgrade.y + 18);
   ctx.textAlign = 'left';
 
   // Festival goal progress.
-  const goalY = p.y + 508;
-  progressBar(ctx, p.x + 14, goalY, p.w - 28, 13, state.shippedToFestival / FESTIVAL_CROP_GOAL,
+  const goalY = p.y + 503;
+  progressBar(ctx, p.x + 11, goalY, p.w - 22, 12, state.shippedToFestival / FESTIVAL_CROP_GOAL,
     `shipped ${state.shippedToFestival} / ${FESTIVAL_CROP_GOAL} crops`, '#e86a5e');
-  progressBar(ctx, p.x + 14, goalY + 16, p.w - 28, 13, state.totalEarned / FESTIVAL_COIN_GOAL,
+  progressBar(ctx, p.x + 11, goalY + 14, p.w - 22, 12, state.totalEarned / FESTIVAL_COIN_GOAL,
     `earned ${state.totalEarned} / ${FESTIVAL_COIN_GOAL} coins`, '#e09a00');
-
-  ctx.font = '10px Georgia, serif';
-  ctx.fillStyle = '#7a5a2e';
-  ctx.fillText('WASD/click walk · Space tool · 1–5 tools · Q seed · mulch holds water', p.x + 14, goalY + 42);
 }
 
 export function basketSellValue(state) {
@@ -363,7 +368,7 @@ function drawBottomBar(ctx, state) {
     roundRect(ctx, r.x, r.y, r.w, r.h, 8); ctx.stroke();
     drawToolIcon(ctx, tool.id, r.x + 18, r.y + 26);
     ctx.fillStyle = INK;
-    ctx.font = 'bold 12.5px Georgia, serif';
+    ctx.font = 'bold 13.5px Georgia, serif';
     ctx.textAlign = 'left';
     ctx.fillText(tool.label, r.x + 34, r.y + 24);
     ctx.font = '11px Georgia, serif';
@@ -373,7 +378,7 @@ function drawBottomBar(ctx, state) {
 
   // Seed pouch chips: all sixteen crops, compact.
   ctx.fillStyle = INK;
-  ctx.font = 'bold 12px Georgia, serif';
+  ctx.font = 'bold 13px Georgia, serif';
   ctx.textAlign = 'left';
   ctx.fillText('SEED POUCH — 16 CROPS', 528, 658);
   CROP_CATALOG.forEach((crop, i) => {
@@ -384,11 +389,11 @@ function drawBottomBar(ctx, state) {
     ctx.strokeStyle = selected ? '#e09a00' : '#c9b183';
     ctx.lineWidth = selected ? 2.4 : 1;
     roundRect(ctx, r.x, r.y, r.w, r.h, 6); ctx.stroke();
-    cropDot(ctx, crop, r.x + 10, r.y + 13, 6);
+    cropDot(ctx, crop, r.x + 10, r.y + 13, 7);
     ctx.fillStyle = INK;
-    ctx.font = 'bold 12px Georgia, serif';
-    ctx.fillText(`×${state.seeds[crop.id]}`, r.x + 18, r.y + 18);
-    ctx.font = '7.5px Georgia, serif';
+    ctx.font = 'bold 13px Georgia, serif';
+    ctx.fillText(`×${state.seeds[crop.id]}`, r.x + 19, r.y + 18);
+    ctx.font = 'bold 8.5px Georgia, serif';
     ctx.fillStyle = SEASONS[crop.season].color;
     ctx.fillText(crop.name.slice(0, 6), r.x + 3, r.y + 32);
     ctx.fillStyle = '#7a5a2e';
@@ -407,7 +412,7 @@ function drawBottomBar(ctx, state) {
   // Second row: basket, coins, compost, water, energy, message.
   const rowY = 730;
   ctx.fillStyle = INK;
-  ctx.font = 'bold 12px Georgia, serif';
+  ctx.font = 'bold 13px Georgia, serif';
   ctx.textAlign = 'left';
   ctx.fillText(state.basketGolden > 0 ? `HARVEST BASKET  ★${state.basketGolden} golden ×3` : 'HARVEST BASKET', 24, rowY - 4);
   let bx = 24;
@@ -428,7 +433,7 @@ function drawBottomBar(ctx, state) {
       cropDot(ctx, item.crop, bx + 11, rowY + 19, 6.5);
     }
     ctx.fillStyle = INK;
-    ctx.font = 'bold 12px Georgia, serif';
+    ctx.font = 'bold 13px Georgia, serif';
     ctx.fillText(`×${item.count}`, bx + 19, rowY + 24);
     bx += 42;
   }
