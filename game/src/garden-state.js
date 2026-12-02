@@ -20,20 +20,20 @@ export const DAY_ENERGY = 100;
 // Screen layout shared by rendering and input: season calendar strip on top, beds
 // centre-left, shop + orders panel on the right, tool belt and inventories along the bottom.
 export const LAYOUT = {
-  calendar: { x: 16, y: 10, w: 1248, h: 62 },
+  calendar: { x: 16, y: 8, w: 1248, h: 66 },
   beds: [
-    { x: 20, y: 92, w: 424, h: 246 },
-    { x: 456, y: 92, w: 424, h: 246 },
-    { x: 20, y: 350, w: 424, h: 246 },
-    { x: 456, y: 350, w: 424, h: 246 },
+    { x: 14, y: 84, w: 446, h: 256 },
+    { x: 472, y: 84, w: 446, h: 256 },
+    { x: 14, y: 352, w: 446, h: 256 },
+    { x: 472, y: 352, w: 446, h: 256 },
   ],
   plotCols: 4,
   plotRows: 3,
-  well: { x: 440, y: 340, r: 34 },
+  well: { x: 466, y: 346, r: 34 },
   mushroomSpots: [
-    { x: 90, y: 616 }, { x: 250, y: 624 }, { x: 700, y: 618 },
+    { x: 90, y: 620 }, { x: 250, y: 628 }, { x: 720, y: 622 },
   ],
-  shopPanel: { x: 892, y: 88, w: 372, h: 548 },
+  shopPanel: { x: 926, y: 84, w: 340, h: 524 },
   bottomBar: { x: 16, y: 644, w: 1248, h: 144 },
 };
 
