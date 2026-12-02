@@ -85,4 +85,4 @@ function animationLoop(timestamp) {
   requestAnimationFrame(animationLoop);
 }
 requestAnimationFrame(animationLoop);
-statusLine.textContent = 'Sprout and Ember loaded. Day 1 of the Sprout Season.';
+statusLine.textContent = 'Sprout and Ember loaded. Day 1 of Sprout Season, the first of four seasons.';
