@@ -1,23 +1,24 @@
 // shot-states.js — deterministic garden tableaux for screenshots (?shot=cover|plant|harvest|
-// festival): real game states posed so each frame shows beds at five growth stages, tools,
-// inventories, the village order board and the four-season calendar exactly as a player
-// would meet them mid-year.
+// festival): real game states posed so each frame shows beds at five growth stages, trellis
+// vines and straw mulch, glowing rootlinks, tools, inventories, the village order board
+// and the four-season calendar exactly as a player would meet them mid-year.
 
 import { weatherForDay } from './garden-state.js';
 import { makeDailyOrders } from './market-orders.js';
 import { eventForDay } from './garden-events.js';
+import { cropNeedsTrellis } from './mulch-and-trellis.js';
 
-// All twelve crops across the four seasons, growth values spanning all five stages
+// All sixteen crops across the four seasons, growth values spanning all five stages
 // (seed 0.05 · sprout 0.2 · leafy 0.45 · budding 0.7 · fruiting 0.9–1.0).
 const COVER_PATTERN = [
-  ['sunpetal', 1.0], ['cindercarrot', 0.95], ['goldwheat', 0.7], ['dewlettuce', 0.45],
-  ['emberberry', 1.0], ['starbean', 0.72], ['moonmelon', 0.92], ['frostmint', 0.2],
-  ['violetsquash', 0.98], ['amberonion', 0.68], ['brambleplum', 0.4], ['velvetgrape', 0.06],
+  ['sunpetal', 1.0], ['cindercarrot', 0.95], ['coppercorn', 0.92], ['dewlettuce', 0.45],
+  ['emberberry', 1.0], ['peavine', 0.98], ['moonmelon', 0.92], ['frostmint', 0.2],
+  ['violetsquash', 0.98], ['honeyroot', 0.7], ['starplumvine', 0.96], ['velvetgrape', 0.06],
 ];
 const HARVEST_PATTERN = [
-  ['emberberry', 1.0], ['violetsquash', 1.0], ['amberonion', 1.0], ['goldwheat', 0.9],
-  ['moonmelon', 1.0], ['sunpetal', 1.0], ['brambleplum', 0.92], ['cindercarrot', 1.0],
-  ['starbean', 0.85], ['velvetgrape', 0.7], ['dewlettuce', 1.0], ['frostmint', 0.95],
+  ['emberberry', 1.0], ['violetsquash', 1.0], ['honeyroot', 1.0], ['coppercorn', 0.95],
+  ['moonmelon', 1.0], ['sunpetal', 1.0], ['starplumvine', 0.92], ['cindercarrot', 1.0],
+  ['peavine', 0.9], ['velvetgrape', 0.7], ['dewlettuce', 1.0], ['frostmint', 0.95],
 ];
 
 function fillBed(state, bedIndex, pattern, moistureBase) {
@@ -29,6 +30,8 @@ function fillBed(state, bedIndex, pattern, moistureBase) {
       plot.growth = growth;
       plot.moisture = Math.min(1, moistureBase + (slot % 4) * 0.09);
       plot.fertility = 0.3 + (slot % 3) * 0.3;
+      plot.trellis = cropNeedsTrellis(cropId); // vines in the tableau stand on their frames
+      plot.mulchDays = slot % 4 === 1 ? 2 : 0; // a mulched plot in every row of four
       slot += 1;
     });
   });
@@ -58,7 +61,8 @@ export function applyShotState(state, shotName) {
     state.totalHarvested = 31;
     state.ordersDone = 3;
     state.compost = 3;
-    state.feats = ['first-harvest', 'ten-harvests', 'first-order', 'compost-maker'];
+    state.feats = ['first-harvest', 'ten-harvests', 'first-order', 'compost-maker', 'mulch-layer'];
+    state.mulchedPlots = 9;
     fillBed(state, 0, COVER_PATTERN, 0.62);
     fillBed(state, 1, rotatePattern(COVER_PATTERN, 3), 0.7);
     fillBed(state, 2, rotatePattern(COVER_PATTERN, 5), 0.55);
@@ -66,12 +70,12 @@ export function applyShotState(state, shotName) {
     state.beds[2][1][2].weed = true;
     state.beds[0][0][0].golden = true; // one golden Sunpetal glints in Bed 1
     Object.assign(state.seeds, {
-      dewlettuce: 3, frostmint: 4, starbean: 2, sunpetal: 5, cindercarrot: 3, goldwheat: 2,
-      emberberry: 3, amberonion: 1, violetsquash: 1, brambleplum: 1, moonmelon: 2, velvetgrape: 0,
+      dewlettuce: 3, frostmint: 4, starbean: 2, peavine: 2, sunpetal: 5, cindercarrot: 3, goldwheat: 2, coppercorn: 1,
+      emberberry: 3, amberonion: 1, violetsquash: 1, honeyroot: 2, brambleplum: 1, moonmelon: 2, velvetgrape: 0, starplumvine: 1,
     });
     Object.assign(state.basket, {
-      dewlettuce: 2, frostmint: 4, starbean: 1, sunpetal: 3, cindercarrot: 2, goldwheat: 1,
-      emberberry: 2, amberonion: 0, violetsquash: 0, brambleplum: 0, moonmelon: 1, velvetgrape: 0,
+      dewlettuce: 2, frostmint: 4, starbean: 1, peavine: 2, sunpetal: 3, cindercarrot: 2, goldwheat: 1, coppercorn: 1,
+      emberberry: 2, amberonion: 0, violetsquash: 0, honeyroot: 1, brambleplum: 0, moonmelon: 1, velvetgrape: 0, starplumvine: 1,
     });
     state.wildcaps = 2;
     state.basketGolden = 1;
@@ -85,7 +89,7 @@ export function applyShotState(state, shotName) {
     state.gardener.y = 232;
     state.gardener.facing = 1;
     state.gardener.actionTimer = 10;
-    state.message = 'Day 12 · Sun Season — watering the Emberberries before the sun climbs.';
+    state.message = 'Day 12 · Sun Season — watering Bed 2; rootlinks carry it to the neighbours.';
   } else if (shotName === 'plant') {
     state.day = 3;
     state.weather = 'sunny';
@@ -109,9 +113,12 @@ export function applyShotState(state, shotName) {
     // Bed 2 is half-sown too, so the young garden already looks worked.
     fillBed(state, 1, [
       ['frostmint', 0.22], ['starbean', 0.06], ['frostmint', 0.4], ['dewlettuce', 0.14],
-      ['dewlettuce', 0.5], ['sunpetal', 0.05], ['starbean', 0.3], ['frostmint', 0.6],
+      ['dewlettuce', 0.5], ['sunpetal', 0.05], ['peavine', 0.3], ['frostmint', 0.6],
       ['dewlettuce', 0.08], ['sunpetal', 0.36], ['cindercarrot', 0.16], ['starbean', 0.44],
     ], 0.48);
+    state.beds[1][1][2].trellis = true; // the young Pea Vine already has its frame
+    state.beds[1][1][2].mulchDays = 3;
+    state.beds[0][0][1].mulchDays = 2;
     state.beds[1][2][1].weed = true;
     state.beds[2][0][1].cropId = 'goldwheat';
     state.beds[2][0][1].growth = 0.1;
@@ -148,10 +155,10 @@ export function applyShotState(state, shotName) {
     fillBed(state, 2, rotatePattern(HARVEST_PATTERN, 2), 0.46);
     fillBed(state, 3, rotatePattern(HARVEST_PATTERN, 6), 0.52);
     state.beds[1][0][0].golden = true;
-    Object.assign(state.seeds, { frostmint: 1, sunpetal: 2, emberberry: 1, violetsquash: 1, moonmelon: 1 });
+    Object.assign(state.seeds, { frostmint: 1, sunpetal: 2, emberberry: 1, violetsquash: 1, moonmelon: 1, peavine: 1, honeyroot: 1 });
     Object.assign(state.basket, {
-      dewlettuce: 3, frostmint: 5, starbean: 2, sunpetal: 4, cindercarrot: 3, goldwheat: 3,
-      emberberry: 6, amberonion: 2, violetsquash: 2, brambleplum: 1, moonmelon: 2, velvetgrape: 0,
+      dewlettuce: 3, frostmint: 5, starbean: 2, peavine: 3, sunpetal: 4, cindercarrot: 3, goldwheat: 3, coppercorn: 2,
+      emberberry: 6, amberonion: 2, violetsquash: 2, honeyroot: 2, brambleplum: 1, moonmelon: 2, velvetgrape: 0, starplumvine: 1,
     });
     state.wildcaps = 3;
     state.basketGolden = 2;
@@ -178,7 +185,9 @@ export function applyShotState(state, shotName) {
     state.totalHarvested = 63;
     state.ordersDone = 11;
     state.goldenHarvested = 3;
-    state.feats = ['first-harvest', 'ten-harvests', 'fifty-harvests', 'first-order', 'six-orders', 'golden-pick', 'compost-maker', 'season-seller', 'festival-half'];
+    state.feats = ['first-harvest', 'ten-harvests', 'fifty-harvests', 'first-order', 'six-orders', 'golden-pick', 'compost-maker', 'season-seller', 'festival-half', 'rootlink-keeper', 'mulch-layer', 'almanac-trader'];
+    state.mulchedPlots = 14;
+    state.risingArrowSales = 4;
     fillBed(state, 0, COVER_PATTERN, 0.6);
     fillBed(state, 1, rotatePattern(COVER_PATTERN, 4), 0.64);
     fillBed(state, 2, rotatePattern(COVER_PATTERN, 6), 0.58);
