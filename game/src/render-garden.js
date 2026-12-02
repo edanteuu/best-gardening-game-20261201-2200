@@ -1,18 +1,24 @@
-// render-garden.js — the garden scene itself: a season-tinted sky with sun, drifting
-// petals or leaves, a picket fence, four terracotta beds on four soils with moisture-
-// darkened, compost-fed earth, the well, foraging mushrooms, butterflies, the bee, and
-// the gardener whose hands always show the tool she is carrying.
+// render-garden.js — the garden scene itself: a season-tinted sky with sun and soft
+// backdrop trees, drifting petals or leaves, a picket fence, four terracotta beds on
+// four soils with moisture-darkened, compost-fed earth, glowing rootlink channels
+// joining the beds, READY badges on ripe crops, trellises and straw mulch, the well,
+// foraging mushrooms, butterflies, the bee, and the gardener whose hands always show
+// the tool she is carrying.
 
 import { LAYOUT, plotRect, plotCenter } from './garden-state.js';
-import { drawCropInPlot, drawPestSpecks, drawWeedTuft } from './render-plants.js';
+import { drawCropInPlot, drawMulchRing, drawPestSpecks, drawTrellisFrame, drawWeedTuft } from './render-plants.js';
 import { isRipe } from './crop-catalog.js';
 import { hasCompanionFriend, seasonOfDay, soilOfBed } from './season-calendar.js';
+import { rootlinkFlows, totalRootlinkFlowPercent } from './rootlink-network.js';
+import { isPlotMulched } from './mulch-and-trellis.js';
 
 export function drawGardenScene(ctx, state) {
   drawSkyAndGrass(ctx, state);
   drawFenceAndSkyLife(ctx, state);
   drawBeds(ctx, state);
+  drawRootlinkChannels(ctx, state); // over the frames, so the ring reads across the gaps
   drawWell(ctx, state);
+  drawRootlinkBanner(ctx, state); // last, so the well never covers the headline
   drawMushrooms(ctx, state);
   drawButterflies(ctx, state);
   drawBee(ctx, state);
@@ -37,6 +43,21 @@ function drawSkyAndGrass(ctx, state) {
     ctx.beginPath(); ctx.arc(sunX, sunY, 30, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = season.id === 2 ? '#f59e4c' : '#ffd94d';
     ctx.beginPath(); ctx.arc(sunX, sunY, 19, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Soft backdrop trees behind the fence line, tinted by the season — the allotment
+  // sits in a valley, not on a blank page.
+  const treeTints = ['rgba(122,199,79,.35)', 'rgba(87,166,57,.4)', 'rgba(217,119,43,.42)', 'rgba(150,180,200,.35)'];
+  const treeSpots = [
+    { x: 120, r: 44 }, { x: 330, r: 34 }, { x: 560, r: 48 }, { x: 760, r: 36 }, { x: 860, r: 28 },
+  ];
+  for (const spot of treeSpots) {
+    ctx.fillStyle = 'rgba(122,74,33,.5)';
+    ctx.fillRect(spot.x - 3, 96, 6, 18);
+    ctx.fillStyle = treeTints[season.id];
+    ctx.beginPath(); ctx.arc(spot.x, 84, spot.r * 0.62, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(spot.x - spot.r * 0.4, 92, spot.r * 0.42, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(spot.x + spot.r * 0.4, 92, spot.r * 0.45, 0, Math.PI * 2); ctx.fill();
   }
 
   // Grass with gentle mowing stripes.
@@ -120,6 +141,78 @@ function drawButterflies(ctx, state) {
   }
 }
 
+// Rootlink channels: glowing root paths under the grass joining each pair of linked
+// beds, with light motes travelling along live links so the flow reads at a glance.
+function rootlinkChannelPath(fromBed, toBed) {
+  const a = LAYOUT.beds[fromBed];
+  const b = LAYOUT.beds[toBed];
+  const ax = a.x + a.w / 2;
+  const ay = a.y + a.h / 2;
+  const bx = b.x + b.w / 2;
+  const by = b.y + b.h / 2;
+  return { ax, ay, bx, by, mx: (ax + bx) / 2, my: (ay + by) / 2 };
+}
+
+function drawRootlinkChannels(ctx, state) {
+  for (const link of rootlinkFlows(state)) {
+    const path = rootlinkChannelPath(link.fromBed, link.toBed);
+    const live = link.flow >= 0.25;
+    ctx.save();
+    ctx.strokeStyle = live ? 'rgba(122,199,79,.55)' : 'rgba(140,120,80,.3)';
+    ctx.lineWidth = live ? 7 : 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(path.ax, path.ay);
+    ctx.quadraticCurveTo(path.mx, path.my - 26, path.bx, path.by);
+    ctx.stroke();
+    ctx.strokeStyle = live ? 'rgba(255,224,120,.8)' : 'rgba(200,180,130,.35)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(path.ax, path.ay);
+    ctx.quadraticCurveTo(path.mx, path.my - 26, path.bx, path.by);
+    ctx.stroke();
+    if (live) {
+      // Travelling motes: three sparks riding the channel, faster when flow is strong.
+      for (let i = 0; i < 3; i++) {
+        const t = ((state.time * (0.14 + link.flow * 0.22) + i / 3) % 1);
+        const x = (1 - t) * (1 - t) * path.ax + 2 * (1 - t) * t * path.mx + t * t * path.bx;
+        const y = (1 - t) * (1 - t) * path.ay + 2 * (1 - t) * t * (path.my - 26) + t * t * path.by;
+        ctx.fillStyle = 'rgba(255,243,176,.95)';
+        ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill();
+      }
+      // Flow label at the channel's midpoint.
+      ctx.font = 'bold 12px Georgia, serif';
+      ctx.textAlign = 'center';
+      const label = `${link.label} ${Math.round(link.flow * 100)}%`;
+      const labelW = ctx.measureText(label).width + 14;
+      ctx.fillStyle = 'rgba(255,248,231,.92)';
+      roundRect(ctx, path.mx - labelW / 2, path.my - 42, labelW, 19, 6); ctx.fill();
+      ctx.strokeStyle = '#7ac74f';
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, path.mx - labelW / 2, path.my - 42, labelW, 19, 6); ctx.stroke();
+      ctx.fillStyle = '#3d7d27';
+      ctx.fillText(label, path.mx, path.my - 28);
+    }
+    ctx.restore();
+  }
+}
+
+// The headline banner above the beds: the whole ring's flow in one readable number.
+function drawRootlinkBanner(ctx, state) {
+  const flow = totalRootlinkFlowPercent(state);
+  const label = `ROOTLINKS ${flow}% FLOW`;
+  ctx.font = 'bold 15px Georgia, serif';
+  const w = ctx.measureText(label).width + 30;
+  const x = 232 - w / 2;
+  const y = 330;
+  ctx.fillStyle = flow >= 40 ? '#3d7d27' : '#7a5a2e';
+  roundRect(ctx, x, y, w, 26, 8); ctx.fill();
+  ctx.fillStyle = '#fff8e7';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, 232, y + 18);
+  ctx.textAlign = 'left';
+}
+
 function drawBeds(ctx, state) {
   state.beds.forEach((bedPlots, bedIndex) => {
     const bed = LAYOUT.beds[bedIndex];
@@ -135,14 +228,17 @@ function drawBeds(ctx, state) {
     ctx.fillStyle = '#5d3a1a';
     roundRect(ctx, bed.x + 6, bed.y + 6, bed.w - 12, bed.h - 12, 8); ctx.fill();
 
-    // Bed name plate: soil name and the bee's whereabouts, readable at thumbnail size.
+    // Bed name plate: soil name, the bee's whereabouts and how many crops stand ripe,
+    // readable at thumbnail size.
+    const readyCount = bedPlots.flat().filter((plot) => isRipe(plot)).length;
     ctx.fillStyle = '#fff8e7';
-    roundRect(ctx, bed.x + 12, bed.y + 8, 196, 20, 5); ctx.fill();
+    roundRect(ctx, bed.x + 12, bed.y + 8, 252, 22, 5); ctx.fill();
     ctx.fillStyle = '#5d3a1a';
-    ctx.font = 'bold 12px Georgia, serif';
+    ctx.font = 'bold 13px Georgia, serif';
     ctx.textAlign = 'left';
-    const beeMark = state.bee.bedIndex === bedIndex || state.event?.id === 'bee-festival' ? '  ·  bee here' : '';
-    ctx.fillText(`Bed ${bedIndex + 1} · ${soil.name} soil${beeMark}`, bed.x + 20, bed.y + 22);
+    const beeMark = state.bee.bedIndex === bedIndex || state.event?.id === 'bee-festival' ? ' · bee here' : '';
+    const readyMark = readyCount > 0 ? ` · ${readyCount} READY` : '';
+    ctx.fillText(`Bed ${bedIndex + 1} · ${soil.name} soil${beeMark}${readyMark}`, bed.x + 20, bed.y + 23);
 
     bedPlots.forEach((rowPlots, row) => {
       rowPlots.forEach((plot, col) => {
@@ -180,16 +276,25 @@ function drawBeds(ctx, state) {
           ctx.stroke();
         }
         const c = plotCenter(bedIndex, col, row);
+        if (isPlotMulched(plot)) drawMulchRing(ctx, c.x, c.y, plot.mulchDays);
+        if (plot.trellis) drawTrellisFrame(ctx, c.x, c.y);
         if (plot.cropId) {
           drawCropInPlot(ctx, plot, c.x, c.y, state.time, hasCompanionFriend(state, bedIndex, col, row));
         }
-        if (plot.weed) drawWeedTuft(ctx, c.x - 22, c.y + 10);
+        if (plot.weed) drawWeedTuft(ctx, c.x - 26, c.y + 12);
         if (plot.pest) drawPestSpecks(ctx, c.x, c.y, state.time);
         if (isRipe(plot)) {
+          // A READY pill over ripe fruit — harvest time readable across the whole bed.
+          const bob = Math.sin(state.time * 3 + c.x) * 1.6;
+          ctx.font = 'bold 11px Georgia, serif';
+          const label = plot.golden ? '★ READY' : 'READY!';
+          const labelW = ctx.measureText(label).width + 12;
           ctx.fillStyle = plot.golden ? '#b8860b' : '#e8493f';
-          ctx.font = 'bold 15px Georgia, serif';
+          roundRect(ctx, c.x - labelW / 2, c.y - 40 + bob, labelW, 17, 6); ctx.fill();
+          ctx.fillStyle = '#fff8e7';
           ctx.textAlign = 'center';
-          ctx.fillText('!', c.x + 26, c.y - 18 + Math.sin(state.time * 3 + c.x) * 2);
+          ctx.fillText(label, c.x, c.y - 27.5 + bob);
+          ctx.textAlign = 'left';
         }
       });
     });
@@ -262,7 +367,7 @@ function drawGardener(ctx, state) {
   const bob = walking ? Math.abs(Math.sin(g.walkPhase)) * 3 : Math.sin(state.time * 2) * 0.8;
   ctx.save();
   ctx.translate(g.x, g.y);
-  ctx.scale(1.18, 1.18); // a touch larger, so the can reads at thumbnail size
+  ctx.scale(1.38, 1.38); // larger still, so the watering can reads at thumbnail size
   ctx.translate(-g.x, -g.y);
   const x = g.x;
   const y = g.y - bob;
@@ -341,6 +446,21 @@ function drawToolInHand(ctx, state, x, y) {
     ctx.fillStyle = '#57a639';
     ctx.beginPath(); ctx.ellipse(x + 4, y + 4, 3.4, 2, -0.6, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(x + 9, y + 4, 3.4, 2, 0.6, 0, Math.PI * 2); ctx.fill();
+  } else if (state.tool === 'mulch') {
+    // A small straw bale for mulching: golden block with twine bands.
+    ctx.fillStyle = '#e8c96a';
+    roundRect(ctx, x - 3, y - 5, 19, 14, 3); ctx.fill();
+    ctx.strokeStyle = '#b8860b';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y - 5); ctx.lineTo(x + 2, y + 9);
+    ctx.moveTo(x + 11, y - 5); ctx.lineTo(x + 11, y + 9);
+    ctx.stroke();
+    ctx.strokeStyle = '#d9a92e';
+    ctx.lineWidth = 1.2;
+    for (const dy of [-1, 3, 7]) {
+      ctx.beginPath(); ctx.moveTo(x - 1, y + dy); ctx.lineTo(x + 14, y + dy - 2); ctx.stroke();
+    }
   } else if (state.tool === 'hoe') {
     ctx.strokeStyle = '#7a4a21';
     ctx.lineWidth = 3.4;
