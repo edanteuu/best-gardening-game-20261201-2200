@@ -12,9 +12,19 @@ function leaf(ctx, x, y, length, angle, color) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(length * 0.5, -length * 0.32, length, 0);
-  ctx.quadraticCurveTo(length * 0.5, length * 0.32, 0, 0);
+  ctx.quadraticCurveTo(length * 0.5, -length * 0.36, length, 0);
+  ctx.quadraticCurveTo(length * 0.5, length * 0.36, 0, 0);
   ctx.fill();
+  // A fine dark edge so each leaf keeps its silhouette against the soil at thumbnail size.
+  ctx.strokeStyle = 'rgba(24,44,14,.35)';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.22)';
+  ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  ctx.moveTo(length * 0.12, 0);
+  ctx.lineTo(length * 0.88, 0);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -344,14 +354,14 @@ export function drawTrellisFrame(ctx, cx, cy) {
   ctx.lineWidth = 3.4;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(cx - 17, cy + 16); ctx.lineTo(cx, cy - 24);
-  ctx.moveTo(cx + 17, cy + 16); ctx.lineTo(cx, cy - 24);
+  ctx.moveTo(cx - 21, cy + 19); ctx.lineTo(cx, cy - 30);
+  ctx.moveTo(cx + 21, cy + 19); ctx.lineTo(cx, cy - 30);
   ctx.stroke();
   ctx.strokeStyle = '#a9743f';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(cx - 11, cy - 2); ctx.lineTo(cx + 11, cy - 2);
-  ctx.moveTo(cx - 7, cy - 13); ctx.lineTo(cx + 7, cy - 13);
+  ctx.moveTo(cx - 14, cy - 2); ctx.lineTo(cx + 14, cy - 2);
+  ctx.moveTo(cx - 9, cy - 16); ctx.lineTo(cx + 9, cy - 16);
   ctx.stroke();
 }
 
@@ -397,12 +407,14 @@ export function drawCropInPlot(ctx, plot, cx, cy, time, hasFriend = false) {
   const pop = plot.popTimer > 0 ? 1 + Math.sin((0.6 - plot.popTimer) / 0.6 * Math.PI) * 0.18 : 1;
   const sway = Math.sin(time * 1.6 + cx * 0.05) * 1.2;
   ctx.save();
-  ctx.translate(cx, cy + 8);
-  ctx.scale(pop * 1.46, pop * 1.46); // bigger plants: the beds are the hero at thumbnail size
+  ctx.translate(cx, cy + 9);
+  ctx.scale(pop * 1.66, pop * 1.66); // big plants with bold silhouettes: the beds are the hero
 
-  // Soft plant shadow so crops sit in the soil instead of floating on it.
-  ctx.fillStyle = 'rgba(30,18,6,.28)';
-  ctx.beginPath(); ctx.ellipse(1, 5, 13, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+  // A firm drop shadow so crops sit in the soil and read as solid shapes at thumbnail size.
+  ctx.fillStyle = 'rgba(26,14,4,.4)';
+  ctx.beginPath(); ctx.ellipse(2.5, 6, 16, 5.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(26,14,4,.18)';
+  ctx.beginPath(); ctx.ellipse(4, 7.5, 20, 6.4, 0, 0, Math.PI * 2); ctx.fill();
 
   if (stage === 0) {
     // Seed: a neat mound with three pale seeds resting on the soil.
@@ -423,22 +435,22 @@ export function drawCropInPlot(ctx, plot, cx, cy, time, hasFriend = false) {
     ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.moveTo(0, 3); ctx.lineTo(sway * 0.5, -10); ctx.stroke();
     const angles = [-2.6, -2.0, -1.57, -1.1, -0.5];
-    angles.forEach((angle, i) => leaf(ctx, sway * 0.4, -4 - (i % 2) * 4, 17.5, angle, i % 2 ? crop.leafDark : crop.leaf));
+    angles.forEach((angle, i) => leaf(ctx, sway * 0.4, -4 - (i % 2) * 4, 19.5, angle, i % 2 ? crop.leafDark : crop.leaf));
   } else if (stage === 3) {
     // Budding: full leaves carrying tight buds — the stage before the payoff.
     ctx.strokeStyle = crop.leafDark;
     ctx.lineWidth = 2.8;
     ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(sway * 0.5, -11); ctx.stroke();
     const angles = [-2.7, -2.1, -1.57, -1.05, -0.45, -1.85];
-    angles.forEach((angle, i) => leaf(ctx, sway * 0.4, -5 - (i % 3) * 3, 18.5, angle, i % 2 ? crop.leafDark : crop.leaf));
-    drawBuds(ctx, sway * 0.5, -8, crop, 0.95);
+    angles.forEach((angle, i) => leaf(ctx, sway * 0.4, -5 - (i % 3) * 3, 20.5, angle, i % 2 ? crop.leafDark : crop.leaf));
+    drawBuds(ctx, sway * 0.5, -8, crop, 1.1);
   } else {
     // Fruiting: full leaves plus the crop's signature fruit; ripe fruit glows and sparkles.
     ctx.strokeStyle = crop.leafDark;
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(sway * 0.5, -12); ctx.stroke();
     const angles = [-2.7, -2.1, -1.57, -1.05, -0.45, -1.85, -1.3];
-    angles.forEach((angle, i) => leaf(ctx, sway * 0.4, -5 - (i % 3) * 3, 19, angle, i % 2 ? crop.leafDark : crop.leaf));
+    angles.forEach((angle, i) => leaf(ctx, sway * 0.4, -5 - (i % 3) * 3, 21, angle, i % 2 ? crop.leafDark : crop.leaf));
     if (plot.golden) {
       // A golden crop wears a warm halo and a gold wash — triple value, readable at thumbnail size.
       ctx.fillStyle = 'rgba(255,201,60,.5)';
@@ -447,18 +459,25 @@ export function drawCropInPlot(ctx, plot, cx, cy, time, hasFriend = false) {
       ctx.fillStyle = 'rgba(255,224,120,.35)';
       ctx.beginPath(); ctx.arc(sway * 0.5, -8, 17, 0, Math.PI * 2); ctx.fill();
     }
-    FRUIT_DRAWERS[crop.id](ctx, sway * 0.5, -9, crop, ripe ? 1.15 : 0.85);
+    FRUIT_DRAWERS[crop.id](ctx, sway * 0.5, -9, crop, ripe ? 1.32 : 0.95);
     if (plot.golden) {
-      ctx.fillStyle = 'rgba(255,201,60,.45)';
-      ctx.beginPath(); ctx.arc(sway * 0.5, -9, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,201,60,.5)';
+      ctx.beginPath(); ctx.arc(sway * 0.5, -9, 12.5, 0, Math.PI * 2); ctx.fill();
     }
     if (ripe) {
+      // Twin sparkles on ripe fruit — harvest time glints across the bed, golden crops most of all.
       ctx.fillStyle = plot.golden ? '#ffd700' : '#fff3b0';
       const tw = 0.5 + 0.5 * Math.sin(time * 4 + cx);
-      ctx.globalAlpha = 0.5 + tw * 0.5;
-      ctx.beginPath();
-      ctx.moveTo(12, -22); ctx.lineTo(14, -16); ctx.lineTo(20, -14); ctx.lineTo(14, -12); ctx.lineTo(12, -6); ctx.lineTo(10, -12); ctx.lineTo(4, -14); ctx.lineTo(10, -16);
-      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 0.55 + tw * 0.45;
+      const sparkle = (sx, sy, s) => {
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 8 * s); ctx.lineTo(sx + 2 * s, sy - 2 * s); ctx.lineTo(sx + 8 * s, sy); ctx.lineTo(sx + 2 * s, sy + 2 * s);
+        ctx.lineTo(sx, sy + 8 * s); ctx.lineTo(sx - 2 * s, sy + 2 * s); ctx.lineTo(sx - 8 * s, sy); ctx.lineTo(sx - 2 * s, sy - 2 * s);
+        ctx.closePath(); ctx.fill();
+      };
+      sparkle(13, -21, 1.15);
+      sparkle(-13, -13, 0.8);
+      if (plot.golden) sparkle(2, -27, 0.95);
       ctx.globalAlpha = 1;
     }
   }
