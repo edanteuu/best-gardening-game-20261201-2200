@@ -1,6 +1,7 @@
-// garden-state.js — the whole garden in one object: four beds of plots on four soils,
-// the gardener, coins, water, energy, compost, seed pouch, harvest basket, the village
-// order board, the day's event, garden feats, weather and the four-season 28-day clock.
+// garden-state.js — the whole garden in one object: four beds of plots on four soils
+// (each plot tracking its mulch and trellis), the gardener, coins, water, energy,
+// compost, seed pouch, harvest basket, the village order board, the day's event,
+// garden feats, weather and the four-season 28-day clock.
 
 import { CROP_CATALOG } from './crop-catalog.js';
 import { makeDailyOrders } from './market-orders.js';
@@ -21,10 +22,10 @@ export const DAY_ENERGY = 100;
 export const LAYOUT = {
   calendar: { x: 16, y: 10, w: 1248, h: 62 },
   beds: [
-    { x: 24, y: 92, w: 404, h: 240 },
-    { x: 452, y: 92, w: 404, h: 240 },
-    { x: 24, y: 348, w: 404, h: 240 },
-    { x: 452, y: 348, w: 404, h: 240 },
+    { x: 20, y: 92, w: 424, h: 246 },
+    { x: 456, y: 92, w: 424, h: 246 },
+    { x: 20, y: 350, w: 424, h: 246 },
+    { x: 456, y: 350, w: 424, h: 246 },
   ],
   plotCols: 4,
   plotRows: 3,
@@ -70,6 +71,7 @@ function makeEmptyPlot() {
   return {
     cropId: null, growth: 0, moisture: 0.45, fertility: 0.3,
     weed: false, pest: false, golden: false, popTimer: 0,
+    mulchDays: 0, trellis: false,
   };
 }
 
@@ -113,6 +115,8 @@ export function createGardenState(seed = 1) {
     shippedToFestival: 0,
     totalEarned: 0,
     totalHarvested: 0,
+    mulchedPlots: 0,
+    risingArrowSales: 0,
     particles: [],
     floaters: [],
     message: 'Day 1 of Sprout Season — plant quick greens, water the beds, sleep to grow.',
