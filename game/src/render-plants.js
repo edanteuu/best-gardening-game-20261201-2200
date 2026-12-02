@@ -1,6 +1,7 @@
 // render-plants.js — draws every crop at its five visible stages (seed, sprout, leafy,
-// budding, fruiting) with a silhouette a player can name at a glance: twelve crops, each
-// with its own fruit shape, plus golden glow, companion sparkles, weeds and pest specks.
+// budding, fruiting) with a silhouette a player can name at a glance: sixteen crops,
+// each with its own fruit shape, trellis A-frames under the vines, straw mulch rings,
+// golden glow, companion sparkles, weeds and pest specks.
 
 import { CROP_BY_ID, growthStageOf, isRipe } from './crop-catalog.js';
 
@@ -223,20 +224,156 @@ function grapeBunch(ctx, x, y, crop, scale) {
   leaf(ctx, x, y - 10 * scale, 8 * scale, -0.7, crop.leaf);
 }
 
+function peaVinePods(ctx, x, y, crop, scale) {
+  // Pea pods hanging in pairs from the climbing vine.
+  ctx.strokeStyle = crop.leafDark;
+  ctx.lineWidth = 1.8 * scale;
+  ctx.beginPath();
+  ctx.moveTo(x - 10 * scale, y + 10 * scale);
+  ctx.quadraticCurveTo(x, y - 6 * scale, x + 10 * scale, y + 8 * scale);
+  ctx.stroke();
+  for (const [dx, dy] of [[-7, 0], [0, -3], [7, 1], [-3, 5], [4, 6]]) {
+    ctx.fillStyle = crop.fruit;
+    ctx.beginPath();
+    ctx.ellipse(x + dx * scale, y + dy * scale, 3 * scale, 6.4 * scale, dx * 0.04, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = crop.fruitDark;
+    for (const py of [-2.6, 0.4, 3.2]) {
+      ctx.beginPath();
+      ctx.arc(x + dx * scale, y + (dy + py) * scale, 1.15 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function copperCornCob(ctx, x, y, crop, scale) {
+  // A fat copper cob in green husks, kernels in neat rows.
+  ctx.fillStyle = crop.fruit;
+  ctx.beginPath();
+  ctx.ellipse(x, y, 6.4 * scale, 11 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = crop.fruitDark;
+  for (let row = -3; row <= 3; row++) {
+    for (let col = -1; col <= 1; col++) {
+      ctx.beginPath();
+      ctx.arc(x + col * 3.4 * scale, y + row * 2.9 * scale, 1.15 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  leaf(ctx, x - 5 * scale, y + 8 * scale, 12 * scale, Math.PI + 0.7, crop.leaf);
+  leaf(ctx, x + 5 * scale, y + 8 * scale, 12 * scale, -0.7, crop.leafDark);
+  ctx.strokeStyle = '#e8c96a';
+  ctx.lineWidth = 1.2 * scale;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 11 * scale);
+  ctx.quadraticCurveTo(x + 3 * scale, y - 15 * scale, x + 6 * scale, y - 13 * scale);
+  ctx.stroke();
+}
+
+function honeyrootBulb(ctx, x, y, crop, scale) {
+  // A honey-gold root swelling out of the soil, ringed like a beehive.
+  ctx.fillStyle = crop.fruit;
+  ctx.beginPath();
+  ctx.ellipse(x, y + 3 * scale, 8 * scale, 8.6 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = crop.fruitDark;
+  ctx.lineWidth = 1.4 * scale;
+  for (const dy of [-3.4, 0, 3.4]) {
+    ctx.beginPath();
+    ctx.ellipse(x, y + (3 + dy) * scale, 7.4 * scale, 2 * scale, 0, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+  }
+  for (const dx of [-5, 0, 5]) {
+    leaf(ctx, x + dx * scale, y - 4 * scale, 10 * scale, -Math.PI / 2 + dx * 0.08, crop.leaf);
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.beginPath();
+  ctx.arc(x - 3 * scale, y - 1 * scale, 1.6 * scale, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function starplumVineFruit(ctx, x, y, crop, scale) {
+  // Golden starplums: round fruit wearing a pale five-point star.
+  for (const [dx, dy] of [[-6, 3], [6, 1], [0, 8], [-2, -4]]) {
+    ctx.fillStyle = crop.fruit;
+    ctx.beginPath();
+    ctx.arc(x + dx * scale, y + dy * scale, 5.4 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff3b0';
+    ctx.beginPath();
+    for (let point = 0; point < 5; point++) {
+      const outer = (point / 5) * Math.PI * 2 - Math.PI / 2;
+      const inner = outer + Math.PI / 5;
+      ctx.lineTo(x + (dx + Math.cos(outer) * 3) * scale, y + (dy + Math.sin(outer) * 3) * scale);
+      ctx.lineTo(x + (dx + Math.cos(inner) * 1.4) * scale, y + (dy + Math.sin(inner) * 1.4) * scale);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = crop.fruitDark;
+    ctx.lineWidth = 1 * scale;
+    ctx.beginPath();
+    ctx.moveTo(x + dx * scale, y + (dy - 5) * scale);
+    ctx.quadraticCurveTo(x + (dx + 1) * scale, y + (dy - 8) * scale, x + (dx + 3) * scale, y + (dy - 8) * scale);
+    ctx.stroke();
+  }
+}
+
 const FRUIT_DRAWERS = {
   dewlettuce: lettuceRosette,
   frostmint: mintTips,
   starbean: beanPods,
+  peavine: peaVinePods,
   sunpetal: sunpetalBloom,
   cindercarrot: carrotTops,
   goldwheat: wheatStalk,
+  coppercorn: copperCornCob,
   emberberry: berryCluster,
   amberonion: onionBulb,
   violetsquash: squashFruit,
+  honeyroot: honeyrootBulb,
   brambleplum: plumCluster,
   moonmelon: melonFruit,
   velvetgrape: grapeBunch,
+  starplumvine: starplumVineFruit,
 };
+
+// The trellis A-frame a vine climbs: two crossed poles and a crossbar, drawn behind
+// the plant so the frame reads at thumbnail size without hiding the fruit.
+export function drawTrellisFrame(ctx, cx, cy) {
+  ctx.strokeStyle = '#8a5a2e';
+  ctx.lineWidth = 3.4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 17, cy + 16); ctx.lineTo(cx, cy - 24);
+  ctx.moveTo(cx + 17, cy + 16); ctx.lineTo(cx, cy - 24);
+  ctx.stroke();
+  ctx.strokeStyle = '#a9743f';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(cx - 11, cy - 2); ctx.lineTo(cx + 11, cy - 2);
+  ctx.moveTo(cx - 7, cy - 13); ctx.lineTo(cx + 7, cy - 13);
+  ctx.stroke();
+}
+
+// Straw mulch: a pale golden ring of chopped straw around the plant's feet.
+export function drawMulchRing(ctx, cx, cy, mulchDays) {
+  ctx.fillStyle = 'rgba(232,201,106,.5)';
+  ctx.beginPath(); ctx.ellipse(cx, cy + 12, 24, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#d9a92e';
+  ctx.lineWidth = 1.7;
+  for (let i = 0; i < 9; i++) {
+    const sx = cx - 20 + i * 5;
+    const sy = cy + 10 + (i % 3) * 2.4;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + 6, sy - 2.4);
+    ctx.stroke();
+  }
+  if (mulchDays >= 2) {
+    ctx.fillStyle = 'rgba(255,243,176,.75)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 11, 15, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+}
 
 function drawBuds(ctx, x, y, crop, scale) {
   // Budding: tight fruit-coloured buds at the leaf tips — ripeness is coming, not here.
@@ -261,7 +398,7 @@ export function drawCropInPlot(ctx, plot, cx, cy, time, hasFriend = false) {
   const sway = Math.sin(time * 1.6 + cx * 0.05) * 1.2;
   ctx.save();
   ctx.translate(cx, cy + 8);
-  ctx.scale(pop * 1.22, pop * 1.22);
+  ctx.scale(pop * 1.46, pop * 1.46); // bigger plants: the beds are the hero at thumbnail size
 
   // Soft plant shadow so crops sit in the soil instead of floating on it.
   ctx.fillStyle = 'rgba(30,18,6,.28)';
