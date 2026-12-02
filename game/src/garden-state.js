@@ -1,7 +1,10 @@
-// garden-state.js — the whole garden in one object: four beds of plots, the gardener,
-// coins, water, energy, seed pouch, harvest basket, weather and the 28-day season clock.
+// garden-state.js — the whole garden in one object: four beds of plots on four soils,
+// the gardener, coins, water, energy, compost, seed pouch, harvest basket, the village
+// order board, the day's event, garden feats, weather and the four-season 28-day clock.
 
 import { CROP_CATALOG } from './crop-catalog.js';
+import { makeDailyOrders } from './market-orders.js';
+import { eventForDay } from './garden-events.js';
 
 export const VIEW_WIDTH = 1280;
 export const VIEW_HEIGHT = 800;
@@ -9,10 +12,12 @@ export const SEASON_DAYS = 28;
 export const FESTIVAL_CROP_GOAL = 40;
 export const FESTIVAL_COIN_GOAL = 900;
 export const CAN_CAPACITY = 12;
+export const CAN_UPGRADE_COSTS = [120, 260];
+export const CAN_CAPACITIES = [12, 18, 26];
 export const DAY_ENERGY = 100;
 
-// Screen layout shared by rendering and input: calendar strip on top, beds centre-left,
-// shop panel on the right, tool belt and inventories along the bottom.
+// Screen layout shared by rendering and input: season calendar strip on top, beds
+// centre-left, shop + orders panel on the right, tool belt and inventories along the bottom.
 export const LAYOUT = {
   calendar: { x: 16, y: 10, w: 1248, h: 62 },
   beds: [
@@ -45,7 +50,7 @@ export function plotCenter(bedIndex, col, row) {
   return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
 }
 
-// A tiny seeded random generator so shot states and weather are reproducible.
+// A tiny seeded random generator so shot states, weather, orders and events are reproducible.
 export function makeSeededRandom(seed) {
   let state = (seed >>> 0) || 1;
   return function nextRandom() {
@@ -54,7 +59,7 @@ export function makeSeededRandom(seed) {
   };
 }
 
-const WEATHERS = ['sunny', 'sunny', 'cloudy', 'sunny', 'rain', 'cloudy', 'sunny', 'rain'];
+const WEATHERS = ['sunny', 'sunny', 'cloudy', 'sunny', 'rain', 'cloudy', 'sunny', 'rain', 'cloudy', 'sunny'];
 
 export function weatherForDay(day, seed) {
   const rand = makeSeededRandom(seed * 7919 + day * 104729);
@@ -62,7 +67,10 @@ export function weatherForDay(day, seed) {
 }
 
 function makeEmptyPlot() {
-  return { cropId: null, growth: 0, moisture: 0.45, weed: false, pest: false, popTimer: 0 };
+  return {
+    cropId: null, growth: 0, moisture: 0.45, fertility: 0.3,
+    weed: false, pest: false, golden: false, popTimer: 0,
+  };
 }
 
 export function createGardenState(seed = 1) {
@@ -72,20 +80,32 @@ export function createGardenState(seed = 1) {
   const seeds = {};
   const basket = {};
   for (const crop of CROP_CATALOG) { seeds[crop.id] = 0; basket[crop.id] = 0; }
-  seeds.sunpetal = 4;
+  seeds.dewlettuce = 4;
   seeds.frostmint = 3;
+  seeds.sunpetal = 2;
   return {
     seed,
     day: 1,
     weather: weatherForDay(1, seed),
+    event: eventForDay(1, seed),
     coins: 60,
     water: CAN_CAPACITY,
+    canLevel: 0,
     energy: DAY_ENERGY,
     beds,
     seeds,
     basket,
+    basketGolden: 0,
     wildcaps: 0,
-    selectedCropId: 'sunpetal',
+    wildcapsForaged: 0,
+    compost: 2,
+    compostMade: 0,
+    orders: makeDailyOrders(1, seed),
+    ordersDone: 0,
+    feats: [],
+    goldenHarvested: 0,
+    seasonSales: 0,
+    selectedCropId: 'dewlettuce',
     tool: 'seeds',
     gardener: { x: 440, y: 360, targetX: null, targetY: null, facing: 1, walkPhase: 0, actionTimer: 0, pendingAction: null },
     bee: { bedIndex: 0, x: 200, y: 150, phase: 0, retargetTimer: 6 },
@@ -95,13 +115,17 @@ export function createGardenState(seed = 1) {
     totalHarvested: 0,
     particles: [],
     floaters: [],
-    message: 'Day 1 — plant seeds, water the beds, sleep to grow.',
+    message: 'Day 1 of Sprout Season — plant quick greens, water the beds, sleep to grow.',
     messageTimer: 6,
     screen: 'playing', // 'playing' | 'festival'
     festivalWon: false,
     time: 0,
     shotMode: null,
   };
+}
+
+export function canCapacityOf(state) {
+  return CAN_CAPACITIES[state.canLevel] ?? CAN_CAPACITY;
 }
 
 export function eachPlot(state, visit) {
@@ -116,6 +140,12 @@ export function basketTotal(state) {
   let total = state.wildcaps;
   for (const crop of CROP_CATALOG) total += state.basket[crop.id];
   return total;
+}
+
+export function plantedPlotCount(state) {
+  let count = 0;
+  eachPlot(state, (plot) => { if (plot.cropId) count += 1; });
+  return count;
 }
 
 export function showMessage(state, text) {
