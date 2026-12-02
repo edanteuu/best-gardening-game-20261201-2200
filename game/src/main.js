@@ -65,8 +65,8 @@ function updateEffects(dt) {
   // In the cover tableau the gardener keeps watering, so splash droplets keep spawning.
   if (state.shotMode === 'cover' && Math.random() < 0.5) {
     state.particles.push({
-      x: state.gardener.x + 62 + Math.random() * 18,
-      y: state.gardener.y + 30,
+      x: state.gardener.x + 146 + Math.random() * 22,
+      y: state.gardener.y + 66,
       vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 30,
       life: 0.4, age: 0, color: '#5b8db8', size: 2.2,
     });
