@@ -1,6 +1,7 @@
 // gardener-controls.js — walking, tool use and every button: WASD/arrows or click-to-walk,
-// Space/E to use the tool in hand, 1–4 to swap tools, Q to cycle seeds, clicks for the
-// shop, stall, well, mushrooms and the sleep button.
+// Space/E to use the tool in hand, 1–5 to swap tools (the fifth spreads straw mulch),
+// Q to cycle seeds, clicks for the shop, stall, well, mushrooms and the sleep button.
+// Planting a vine raises its trellis; watering sends a rootlink trickle to linked beds.
 
 import { CROP_BY_ID, CROP_CATALOG, WILDCAP, isRipe } from './crop-catalog.js';
 import {
@@ -15,12 +16,17 @@ import {
 } from './render-hud.js';
 import { seasonOfDay } from './season-calendar.js';
 import { fulfilOrder } from './market-orders.js';
-import { checkGardenFeats, orderRewardToday } from './garden-events.js';
+import { checkGardenFeats, orderRewardToday, GARDEN_FEATS } from './garden-events.js';
+import { trickleWaterThroughRootlinks } from './rootlink-network.js';
+import {
+  TRELLIS_ENERGY_COST, cropNeedsTrellis, isPlotMulched, raiseTrellisForVine, spreadMulchOnPlot,
+} from './mulch-and-trellis.js';
+import { trendArrowForCropOnDay } from './price-almanac.js';
 import { SoundEffects, toggleMute } from './sound-effects.js';
 
 const WALK_SPEED = 240;
 const TOOL_REACH = 78;
-const ENERGY_COST = { plant: 2, water: 1, harvest: 2, hoe: 3, forage: 2 };
+const ENERGY_COST = { plant: 2, water: 1, harvest: 2, hoe: 3, forage: 2, mulch: 2 };
 
 export function createControls(state, canvas, onRestart) {
   const keysDown = new Set();
@@ -41,7 +47,7 @@ export function createControls(state, canvas, onRestart) {
       if (key === 'enter' || key === ' ') onRestart();
       return;
     }
-    if (key === '1' || key === '2' || key === '3' || key === '4') {
+    if (key === '1' || key === '2' || key === '3' || key === '4' || key === '5') {
       state.tool = TOOLS[Number(key) - 1].id;
     } else if (key === 'q') {
       cycleSelectedSeed(state);
@@ -160,7 +166,7 @@ function spendEnergy(state, amount) {
   return true;
 }
 
-function applyToolToPlot(state, { plot, center }) {
+function applyToolToPlot(state, { plot, center, bedIndex }) {
   const g = state.gardener;
   g.actionTimer = 0.45;
   if (state.tool === 'seeds') {
@@ -171,13 +177,15 @@ function applyToolToPlot(state, { plot, center }) {
       SoundEffects.denied();
       return;
     }
-    if (!spendEnergy(state, ENERGY_COST.plant)) return;
+    const plantingVine = cropNeedsTrellis(state.selectedCropId);
+    if (!spendEnergy(state, ENERGY_COST.plant + (plantingVine ? TRELLIS_ENERGY_COST : 0))) return;
     state.seeds[state.selectedCropId] -= 1;
     plot.cropId = state.selectedCropId;
     plot.growth = 0.02;
     plot.popTimer = 0.6;
+    if (plantingVine) raiseTrellisForVine(plot); // the A-frame goes up with the seed
     burstParticles(state, center.x, center.y, '#a9743f', 8, 40);
-    addFloater(state, center.x, center.y - 14, 'planted', '#3d7d27');
+    addFloater(state, center.x, center.y - 14, plantingVine ? 'planted · trellis up' : 'planted', '#3d7d27');
     SoundEffects.plant();
   } else if (state.tool === 'water') {
     if (state.water <= 0) {
@@ -189,6 +197,9 @@ function applyToolToPlot(state, { plot, center }) {
     state.water -= 1;
     plot.moisture = Math.min(1, plot.moisture + 0.55);
     burstParticles(state, center.x, center.y - 6, '#5b8db8', 14, 70);
+    // The rootlinks carry a trickle of this watering into every linked bed.
+    const trickled = trickleWaterThroughRootlinks(state, bedIndex, 0.55);
+    if (trickled > 0) addFloater(state, center.x, center.y - 26, 'rootlinks trickle →', '#3d7d27');
     SoundEffects.water();
   } else if (state.tool === 'hands') {
     if (!plot.cropId) { showMessage(state, 'Nothing to pick here.'); return; }
@@ -238,6 +249,23 @@ function applyToolToPlot(state, { plot, center }) {
     } else {
       showMessage(state, 'Soil is clean here — hoe weeds to make compost.');
     }
+  } else if (state.tool === 'mulch') {
+    if (isPlotMulched(plot)) {
+      showMessage(state, `Already mulched — ${plot.mulchDays} day${plot.mulchDays === 1 ? '' : 's'} of straw left.`);
+      return;
+    }
+    if (state.compost <= 0) {
+      showMessage(state, 'No compost for mulch — hoe weeds to make some.');
+      SoundEffects.denied();
+      return;
+    }
+    if (!spendEnergy(state, ENERGY_COST.mulch)) return;
+    spreadMulchOnPlot(state, plot);
+    burstParticles(state, center.x, center.y, '#e8c96a', 10, 50);
+    addFloater(state, center.x, center.y - 14, 'mulched · holds water', '#8a5a12');
+    showMessage(state, 'Straw mulch laid — this plot dries slowly for three days.');
+    SoundEffects.hoe();
+    announceNewFeats(state);
   }
 }
 
@@ -245,7 +273,7 @@ function announceNewFeats(state) {
   const newFeats = checkGardenFeats(state);
   if (newFeats.length > 0) {
     addFloater(state, 640, 300, `Feat: ${newFeats[0].name}!`, '#b8860b');
-    showMessage(state, `Feat earned: ${newFeats[0].name}! (${state.feats.length}/12 feats)`);
+    showMessage(state, `Feat earned: ${newFeats[0].name}! (${state.feats.length}/${GARDEN_FEATS.length} feats)`);
   }
 }
 
@@ -290,6 +318,10 @@ export function sellBasket(state) {
   const season = seasonOfDay(state.day).id;
   for (const crop of CROP_CATALOG) {
     if (crop.season === season) state.seasonSales += state.basket[crop.id];
+    // Selling into a rising almanac arrow is the trader's skill the feats reward.
+    if (state.basket[crop.id] > 0 && trendArrowForCropOnDay(crop, state.day, state.seed) === '▲') {
+      state.risingArrowSales = (state.risingArrowSales ?? 0) + 1;
+    }
   }
   state.coins += value;
   state.totalEarned += value;
