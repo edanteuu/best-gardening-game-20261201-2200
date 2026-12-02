@@ -7,10 +7,12 @@
 A complete, original gardening game that runs offline in a desktop browser
 from static files. No network, no downloads, no build step.
 
-**12 original crops × 5 growth stages · 4 seasons in 28 days · 4 beds on 4
-soils, 48 plots · village order board · compost & companion planting ·
-golden crops · daily garden events · 12 feats · season calendar with a
-3-day forecast · refillable, upgradeable watering can · day-28 festival goal**
+**16 original crops × 5 growth stages · 4 seasons in 28 days · 4 beds on 4
+soils, 48 plots · rootlink beds that share water · straw mulch & trellis
+vines · price almanac · village order board · compost & companion
+planting · golden crops · daily garden events · 15 feats · season
+calendar with a 3-day forecast · refillable, upgradeable watering can ·
+day-28 festival with judging ribbons**
 
 You keep the Emberwick allotments for one full year of four seasons —
 Sprout, Sun, Ember and Frost, seven days each. Every crop belongs to a
@@ -22,7 +24,12 @@ weeds into compost and work the compost back into hungry plots, plant
 different neighbours side by side so companions hurry each other along,
 fill the village order board for premium pay, forage wildcaps at the
 garden edge, and keep an eye out for golden crops that sell for triple.
-Ship 40 crops (or earn 900 coins) before day 28 ends and Emberwick feasts.
+Beds are rootlinked: water one and a share trickles along the roots to
+its neighbours, and linked beds share moisture overnight. Lay straw
+mulch to slow evaporation, raise trellis vines for a growth boost, and
+read the price almanac's daily trend arrows before you sell. Ship 40
+crops (or earn 900 coins) before day 28 ends and Emberwick feasts —
+with judging ribbons for the finest beds.
 
 ## How to play
 
@@ -30,7 +37,8 @@ Ship 40 crops (or earn 900 coins) before day 28 ends and Emberwick feasts.
 | --- | --- |
 | Walk | WASD / arrow keys, or click where to go |
 | Use the tool in hand | Space or E, or click a plot |
-| Swap tool (seeds · water · harvest · hoe) | Keys 1–4, or click the tool belt |
+| Swap tool (seeds · water · harvest · hoe · mulch) | Keys 1–5, or click the tool belt |
+| Lay straw mulch | Mulch tool (key 5): 1 compost covers a plot for 3 days |
 | Cycle seed in hand | Q, or click a seed pouch chip |
 | Buy seeds | Click a crop's price in the seed shop |
 | Fill a village order | Click Fulfil when the basket holds the crop |
@@ -44,11 +52,20 @@ Ship 40 crops (or earn 900 coins) before day 28 ends and Emberwick feasts.
 
 ## The garden
 
-- **Twelve crops, five visible stages each** — three per season, from
+- **Sixteen crops, five visible stages each** — four per season, from
   two-day Dewlettuce to the ten-day Velvetgrape vine, every one drawn
   seed → sprout → leafy → budding → fruiting with its own fruit silhouette
   (bean pods, carrot tops, onion bulbs, plum clusters, grape bunches…),
-  so a ripe plot reads at a glance and sparkles when ready.
+  so a ripe plot reads at a glance and sparkles when ready. Pea Vine,
+  Starplum Vine and Velvetgrape climb trellises for +30% growth.
+- **Rootlink beds** — neighbouring beds are joined by living root links:
+  watering one bed trickles moisture along the link to the next, and
+  linked beds share moisture overnight. The banner shows each link's
+  flow percentage, so one can of water can serve two beds.
+- **Mulch and the price almanac** — one compost lays straw mulch that
+  slows evaporation to a third for three days; the almanac prints a
+  seeded daily price trend per crop (sell price = base × season ×
+  trend), so holding a harvest for a rising arrow is a real decision.
 - **The season is the choice** — in-season crops grow ×1.4 and sell ×1.5;
   the opposite season slows growth to ×0.7. The calendar strip shows all
   four season bands, today's weather and a three-day forecast, so planting
@@ -63,7 +80,8 @@ Ship 40 crops (or earn 900 coins) before day 28 ends and Emberwick feasts.
 - **A living allotment** — six village regulars post three orders a day at
   premium pay; each morning brings an event (Golden Hour doubles stall
   prices, aphids drift in, the crow clears pests, the bee works every
-  bed…); twelve named feats reward playing the whole system.
+  bed…); fifteen named feats reward playing the whole system, and the
+  day-28 festival awards three judging ribbons to the finest beds.
 - **Feel** — the gardener walks to whatever you click and acts on arrival,
   planting pops, watering splashes in widening rings, harvests chime with
   +1 floaters, butterflies and seasonal petals drift over the beds, and
@@ -71,14 +89,15 @@ Ship 40 crops (or earn 900 coins) before day 28 ends and Emberwick feasts.
 
 ## Screenshots
 
-The cover shows day 12 of Sun Season mid-watering: four beds holding all
-twelve crops at five growth stages (one Sunpetal golden), the gardener's
-can arcing droplets onto the Emberberries, the village order board with a
-fulfillable order, the seed pouch and harvest basket stocked, and the
-four-band season calendar on day 12 with the festival 16 days out. The
-others show day-3 Sprout Season planting, a day-20 Ember Season harvest
-with ripe Moonmelons and a full basket, and the day-28 festival triumph
-screen with orders and feats tallied.
+The cover shows day 12 of Sun Season mid-watering: four big beds holding
+the sixteen crops at five growth stages with READY! pills on the ripe
+plots, rootlink flow labels between the beds as water trickles along
+the roots, the gardener's can arcing droplets onto the Emberberries,
+the village order board with a fulfillable order, and the four-band
+season calendar on day 12 with the festival 16 days out. The others
+show day-3 Sprout Season planting, a day-20 Ember Season harvest with
+ripe Moonmelons and a full basket, and the day-28 festival triumph
+screen with judging ribbons, orders and feats tallied.
 
 ## Play it
 
