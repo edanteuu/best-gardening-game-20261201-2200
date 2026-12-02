@@ -90,11 +90,13 @@ with judging ribbons for the finest beds.
 ## Screenshots
 
 The cover shows day 12 of Sun Season mid-watering: four big beds holding
-the sixteen crops at five growth stages with READY! pills on the ripe
-plots, rootlink flow labels between the beds as water trickles along
-the roots, the gardener's can arcing droplets onto the Emberberries,
-the village order board with a fulfillable order, and the four-band
-season calendar on day 12 with the festival 16 days out. The others
+the sixteen crops at five growth stages with READY! pills tucked into
+the ripe plots' corners, fine rootlink threads between the beds with
+flow chips in the path gaps and the ROOTLINKS 96% FLOW banner under
+the beds, the gardener centre-frame arcing a bold splash from her can
+onto a golden crop, the village order board with two fulfillable
+orders, and the four-band season calendar on day 12 with the festival
+16 days out. The others
 show day-3 Sprout Season planting, a day-20 Ember Season harvest with
 ripe Moonmelons and a full basket, and the day-28 festival triumph
 screen with judging ribbons, orders and feats tallied.
