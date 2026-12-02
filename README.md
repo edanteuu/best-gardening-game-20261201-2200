@@ -7,20 +7,22 @@
 A complete, original gardening game that runs offline in a desktop browser
 from static files. No network, no downloads, no build step.
 
-**6 original crops × 4 growth stages · 4 beds, 48 plots · 28-day season
-calendar with weather · refillable watering can · soil moisture that carries
-between days · seed shop · market stall · a growth-boosting bee · foraged
-wildcap mushrooms · day-28 festival goal**
+**12 original crops × 5 growth stages · 4 seasons in 28 days · 4 beds on 4
+soils, 48 plots · village order board · compost & companion planting ·
+golden crops · daily garden events · 12 feats · season calendar with a
+3-day forecast · refillable, upgradeable watering can · day-28 festival goal**
 
-You keep the Emberwick allotments for one Sprout Season: 28 days to turn
-60 coins and a handful of seeds into a festival triumph. Plant six crops that
-pay off on different schedules — quick Frostmint fruits again and again, the
-nine-day Moonmelon is the festival star — water them from a can you refill at
-the well, watch the soil darken and dry with the weather, hoe the weeds and
-pests that creep in overnight, forage wildcaps at the garden edge, and let
-the bee hurry whichever bed she settles on. Sell your basket at the market
-stall for coins, or ship it to the festival: ship 40 crops (or earn 900
-coins) before day 28 ends and Emberwick feasts.
+You keep the Emberwick allotments for one full year of four seasons —
+Sprout, Sun, Ember and Frost, seven days each. Every crop belongs to a
+season: in season it grows 40% faster and sells for half again, out of
+season it sulks. Plant for the season you are in, or gamble on the next
+one. Water from a can you refill at the well (and upgrade at the smith),
+watch each soil — Loam, Sandy, Clay, Rich — dry at its own pace, hoe
+weeds into compost and work the compost back into hungry plots, plant
+different neighbours side by side so companions hurry each other along,
+fill the village order board for premium pay, forage wildcaps at the
+garden edge, and keep an eye out for golden crops that sell for triple.
+Ship 40 crops (or earn 900 coins) before day 28 ends and Emberwick feasts.
 
 ## How to play
 
@@ -30,7 +32,11 @@ coins) before day 28 ends and Emberwick feasts.
 | Use the tool in hand | Space or E, or click a plot |
 | Swap tool (seeds · water · harvest · hoe) | Keys 1–4, or click the tool belt |
 | Cycle seed in hand | Q, or click a seed pouch chip |
-| Buy seeds, sell or ship the basket | Click the shop and stall buttons |
+| Buy seeds | Click a crop's price in the seed shop |
+| Fill a village order | Click Fulfil when the basket holds the crop |
+| Sell or ship the basket | Click the market stall buttons |
+| Bigger watering can | Click "Bigger can" (120c, then 260c) |
+| Hoe weeds into compost / work compost in | Hoe tool: weeds first, clean soil next |
 | Refill the watering can | Click the well (or stand by it, can in hand, Space) |
 | Forage wildcap mushrooms | Click a mushroom patch |
 | End the day | Sleep button, or Enter |
@@ -38,31 +44,41 @@ coins) before day 28 ends and Emberwick feasts.
 
 ## The garden
 
-- **Six crops, four visible stages each** — Frostmint (3 days, regrows),
-  Sunpetal (4), Emberberry (5, regrows), Goldwheat (6), Violetsquash (7) and
-  Moonmelon (9), every one drawn seed → sprout → leafy → fruiting with its
-  own silhouette, so a ripe plot reads at a glance and sparkles when ready.
-- **Water and soil carry between days** — each plot holds moisture; sun
-  dries it, rain soaks every bed, and a crop only grows overnight on wet
-  soil. Yesterday's watering is visible in today's darker earth.
-- **A real planting choice** — fast regrowing crops bank steady coins early,
-  slow heavy crops win the festival late; the 28-day calendar strip across
-  the top always shows the day, the weather and the festival countdown.
-- **A living allotment** — a bee boosts one bed's growth by half, weeds and
-  pests halve a plot until hoed, wildcap mushrooms regrow at the edge, and
-  energy runs out if you try to do everything in one day.
+- **Twelve crops, five visible stages each** — three per season, from
+  two-day Dewlettuce to the ten-day Velvetgrape vine, every one drawn
+  seed → sprout → leafy → budding → fruiting with its own fruit silhouette
+  (bean pods, carrot tops, onion bulbs, plum clusters, grape bunches…),
+  so a ripe plot reads at a glance and sparkles when ready.
+- **The season is the choice** — in-season crops grow ×1.4 and sell ×1.5;
+  the opposite season slows growth to ×0.7. The calendar strip shows all
+  four season bands, today's weather and a three-day forecast, so planting
+  ahead of a season change is a real decision.
+- **Water, soil and compost carry between days** — each plot holds
+  moisture and fertility; Sandy beds dry fast, Clay holds water, Rich
+  beds feed growth. Hoed weeds become compost; compost worked into a plot
+  speeds it up. Yesterday's watering is visible in today's darker earth.
+- **Companions, bees and golden crops** — a crop beside a different crop
+  grows a fifth faster (watch for the pink sparkles); the bee boosts one
+  bed by half; a ripe crop occasionally turns golden and sells for triple.
+- **A living allotment** — six village regulars post three orders a day at
+  premium pay; each morning brings an event (Golden Hour doubles stall
+  prices, aphids drift in, the crow clears pests, the bee works every
+  bed…); twelve named feats reward playing the whole system.
 - **Feel** — the gardener walks to whatever you click and acts on arrival,
-  planting pops, watering splashes, harvests chime with +1 floaters, and
+  planting pops, watering splashes in widening rings, harvests chime with
+  +1 floaters, butterflies and seasonal petals drift over the beds, and
   every sound is a generated WebAudio phrase: no audio files, fully offline.
 
 ## Screenshots
 
-The cover shows day 12 mid-watering: four lush beds with crops at every
-growth stage, the gardener's can arcing droplets onto the Emberberries, the
-seed pouch and harvest basket stocked, the calendar strip on day 12 with the
-festival 16 days out. The others show day-3 planting with the seed shop
-open, a day-20 harvest with ripe Moonmelons and a full basket, and the
-day-28 festival triumph screen.
+The cover shows day 12 of Sun Season mid-watering: four beds holding all
+twelve crops at five growth stages (one Sunpetal golden), the gardener's
+can arcing droplets onto the Emberberries, the village order board with a
+fulfillable order, the seed pouch and harvest basket stocked, and the
+four-band season calendar on day 12 with the festival 16 days out. The
+others show day-3 Sprout Season planting, a day-20 Ember Season harvest
+with ripe Moonmelons and a full basket, and the day-28 festival triumph
+screen with orders and feats tallied.
 
 ## Play it
 
