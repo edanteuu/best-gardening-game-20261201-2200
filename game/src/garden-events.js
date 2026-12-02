@@ -1,7 +1,9 @@
 // garden-events.js — the living allotment: a seeded morning event each day (golden hour,
-// aphid drift, a helpful crow, bee festival) and twelve garden feats to chase all year.
+// aphid drift, a helpful crow, bee festival) and fifteen garden feats to chase all year,
+// including the rootlink, mulch and almanac feats the newer systems earn.
 
 import { makeSeededRandom } from './garden-state.js';
+import { totalRootlinkFlowPercent } from './rootlink-network.js';
 
 export const GARDEN_EVENTS = [
   { id: 'calm', name: 'A calm morning', blurb: 'Nothing stirs but the bee.' },
@@ -63,7 +65,7 @@ export function beeBoostsBedToday(state, bedIndex) {
   return state.bee.bedIndex === bedIndex;
 }
 
-// Twelve feats: small named goals that reward playing the whole system, not one crop.
+// Fifteen feats: small named goals that reward playing the whole system, not one crop.
 export const GARDEN_FEATS = [
   { id: 'first-harvest', name: 'First Pick', test: (s) => s.totalHarvested >= 1 },
   { id: 'ten-harvests', name: 'Basket Filler', test: (s) => s.totalHarvested >= 10 },
@@ -77,6 +79,9 @@ export const GARDEN_FEATS = [
   { id: 'festival-half', name: 'Halfway to Feast', test: (s) => s.shippedToFestival >= 20 },
   { id: 'full-beds', name: 'Every Plot Working', test: (s) => s.beds.every((bed) => bed.every((row) => row.every((p) => p.cropId))) },
   { id: 'forager', name: 'Wildcap Forager', test: (s) => s.wildcapsForaged >= 5 },
+  { id: 'rootlink-keeper', name: 'Rootlink Keeper', test: (s) => totalRootlinkFlowPercent(s) >= 55 },
+  { id: 'mulch-layer', name: 'Mulch Layer', test: (s) => (s.mulchedPlots ?? 0) >= 6 },
+  { id: 'almanac-trader', name: 'Almanac Trader', test: (s) => (s.risingArrowSales ?? 0) >= 3 },
 ];
 
 export function checkGardenFeats(state) {
