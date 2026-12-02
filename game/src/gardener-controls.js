@@ -4,13 +4,18 @@
 
 import { CROP_BY_ID, CROP_CATALOG, WILDCAP, isRipe } from './crop-catalog.js';
 import {
-  CAN_CAPACITY, LAYOUT, addFloater, burstParticles, plotCenter, plotRect, showMessage,
+  CAN_UPGRADE_COSTS, LAYOUT, addFloater, burstParticles, canCapacityOf, plotCenter, plotRect,
+  showMessage,
 } from './garden-state.js';
 import { advanceToNextDay } from './day-cycle.js';
 import {
-  TOOLS, basketSellValue, buyButtonRect, restartButtonRect, seedChipRect, sellButtonRect,
-  shipButtonRect, shopRowRect, sleepButtonRect, toolButtonRect,
+  TOOLS, basketSellValue, buyButtonRect, canUpgradeButtonRect, fulfilButtonRect,
+  restartButtonRect, seedChipRect, sellButtonRect, shipButtonRect, shopRowRect,
+  sleepButtonRect, toolButtonRect,
 } from './render-hud.js';
+import { seasonOfDay } from './season-calendar.js';
+import { fulfilOrder } from './market-orders.js';
+import { checkGardenFeats, orderRewardToday } from './garden-events.js';
 import { SoundEffects, toggleMute } from './sound-effects.js';
 
 const WALK_SPEED = 240;
@@ -192,9 +197,15 @@ function applyToolToPlot(state, { plot, center }) {
     const crop = CROP_BY_ID[plot.cropId];
     state.basket[crop.id] += 1;
     state.totalHarvested += 1;
-    burstParticles(state, center.x, center.y - 10, crop.fruit, 12, 60);
+    if (plot.golden) {
+      state.basketGolden += 1;
+      state.goldenHarvested += 1;
+      addFloater(state, center.x, center.y - 34, '★ GOLDEN ×3', '#b8860b');
+    }
+    burstParticles(state, center.x, center.y - 10, plot.golden ? '#ffc93c' : crop.fruit, 12, 60);
     addFloater(state, center.x, center.y - 20, `+1 ${crop.name}`, '#b02a22');
     SoundEffects.harvest();
+    plot.golden = false;
     if (crop.regrows) {
       plot.growth = 0.55; // back to leafy, fruiting again in regrowDays
       plot.popTimer = 0.6;
@@ -203,19 +214,43 @@ function applyToolToPlot(state, { plot, center }) {
       plot.cropId = null;
       plot.growth = 0;
     }
+    announceNewFeats(state);
   } else if (state.tool === 'hoe') {
-    if (!plot.weed && !plot.pest) { showMessage(state, 'Soil is clean here.'); return; }
-    if (!spendEnergy(state, ENERGY_COST.hoe)) return;
-    plot.weed = false;
-    plot.pest = false;
-    burstParticles(state, center.x, center.y, '#7a9a3a', 10, 50);
-    addFloater(state, center.x, center.y - 14, 'cleared', '#3d7d27');
-    SoundEffects.hoe();
+    if (plot.weed || plot.pest) {
+      if (!spendEnergy(state, ENERGY_COST.hoe)) return;
+      plot.weed = false;
+      plot.pest = false;
+      state.compost += 1; // cleared weeds go straight into the compost heap
+      state.compostMade += 1;
+      burstParticles(state, center.x, center.y, '#7a9a3a', 10, 50);
+      addFloater(state, center.x, center.y - 14, 'cleared · +1 compost', '#3d7d27');
+      SoundEffects.hoe();
+      announceNewFeats(state);
+    } else if (state.compost > 0) {
+      // Hoeing clean soil works compost in: fertility jumps and growth speeds up.
+      if (!spendEnergy(state, ENERGY_COST.hoe)) return;
+      state.compost -= 1;
+      plot.fertility = 1;
+      burstParticles(state, center.x, center.y, '#5d3a1a', 10, 50);
+      addFloater(state, center.x, center.y - 14, 'compost worked in', '#5d3a1a');
+      showMessage(state, 'Compost worked in — this plot grows faster now.');
+      SoundEffects.hoe();
+    } else {
+      showMessage(state, 'Soil is clean here — hoe weeds to make compost.');
+    }
+  }
+}
+
+function announceNewFeats(state) {
+  const newFeats = checkGardenFeats(state);
+  if (newFeats.length > 0) {
+    addFloater(state, 640, 300, `Feat: ${newFeats[0].name}!`, '#b8860b');
+    showMessage(state, `Feat earned: ${newFeats[0].name}! (${state.feats.length}/12 feats)`);
   }
 }
 
 function refillCan(state) {
-  state.water = CAN_CAPACITY;
+  state.water = canCapacityOf(state);
   state.gardener.actionTimer = 0.45;
   burstParticles(state, LAYOUT.well.x, LAYOUT.well.y - 8, '#6ec3e8', 12, 50);
   addFloater(state, LAYOUT.well.x, LAYOUT.well.y - 34, 'can full', '#3d6a94');
@@ -226,6 +261,7 @@ function forageMushroom(state, spotIndex) {
   if (!spendEnergy(state, ENERGY_COST.forage)) return;
   state.mushrooms[spotIndex].ready = false;
   state.wildcaps += 1;
+  state.wildcapsForaged += 1;
   state.gardener.actionTimer = 0.45;
   const spot = LAYOUT.mushroomSpots[spotIndex];
   burstParticles(state, spot.x, spot.y - 8, WILDCAP.fruit, 10, 50);
@@ -251,11 +287,50 @@ export function buySeed(state, cropId) {
 export function sellBasket(state) {
   const value = basketSellValue(state);
   if (value <= 0) { showMessage(state, 'The basket is empty — harvest something first.'); SoundEffects.denied(); return; }
+  const season = seasonOfDay(state.day).id;
+  for (const crop of CROP_CATALOG) {
+    if (crop.season === season) state.seasonSales += state.basket[crop.id];
+  }
   state.coins += value;
   state.totalEarned += value;
   clearBasket(state);
   addFloater(state, 1080, 500, `+${value} coins`, '#8a5a12');
   showMessage(state, `Sold the basket for ${value} coins.`);
+  SoundEffects.coin();
+  announceNewFeats(state);
+}
+
+export function fulfilVillageOrder(state, orderIndex) {
+  const result = fulfilOrder(state, orderIndex);
+  if (!result) {
+    showMessage(state, 'That order needs more of its crop in the basket.');
+    SoundEffects.denied();
+    return;
+  }
+  const paid = orderRewardToday(state, result.order);
+  if (paid !== result.reward) {
+    state.coins += paid - result.reward;
+    state.totalEarned += paid - result.reward;
+  }
+  addFloater(state, 1080, 420, `+${paid}c order!`, '#3d7d27');
+  showMessage(state, `${result.order.regular} paid ${paid} coins for ${result.order.qty}× ${result.crop.name}.`);
+  SoundEffects.coin();
+  announceNewFeats(state);
+}
+
+export function buyBiggerCan(state) {
+  const cost = CAN_UPGRADE_COSTS[state.canLevel];
+  if (!cost) { showMessage(state, 'Your can is already the largest the smith makes.'); return; }
+  if (state.coins < cost) {
+    showMessage(state, `A bigger can costs ${cost} coins — sell a basket first.`);
+    SoundEffects.denied();
+    return;
+  }
+  state.coins -= cost;
+  state.canLevel += 1;
+  state.water = canCapacityOf(state);
+  addFloater(state, 1080, 470, `can holds ${canCapacityOf(state)}!`, '#3d6a94');
+  showMessage(state, `New can fitted — it now holds ${canCapacityOf(state)} waterings.`);
   SoundEffects.coin();
 }
 
@@ -275,6 +350,7 @@ export function shipBasketToFestival(state) {
 function clearBasket(state) {
   for (const crop of CROP_CATALOG) state.basket[crop.id] = 0;
   state.wildcaps = 0;
+  state.basketGolden = 0;
 }
 
 export function sleep(state) {
@@ -316,8 +392,12 @@ function handleClick(state, point, onRestart) {
       return;
     }
   }
+  for (let i = 0; i < state.orders.length; i++) {
+    if (inside(point, fulfilButtonRect(i))) { fulfilVillageOrder(state, i); return; }
+  }
   if (inside(point, sellButtonRect())) { sellBasket(state); return; }
   if (inside(point, shipButtonRect())) { shipBasketToFestival(state); return; }
+  if (inside(point, canUpgradeButtonRect())) { buyBiggerCan(state); return; }
   if (inside(point, sleepButtonRect())) { sleep(state); return; }
 
   // The well: walk over and refill.
