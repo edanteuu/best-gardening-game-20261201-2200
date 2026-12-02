@@ -69,6 +69,7 @@ export function applyShotState(state, shotName) {
     fillBed(state, 3, rotatePattern(COVER_PATTERN, 7), 0.66);
     state.beds[2][1][2].weed = true;
     state.beds[0][0][0].golden = true; // one golden Sunpetal glints in Bed 1
+    state.beds[1][2][1].golden = true; // and a second golden crop sparkles beside the splash in Bed 2
     Object.assign(state.seeds, {
       dewlettuce: 3, frostmint: 4, starbean: 2, peavine: 2, sunpetal: 5, cindercarrot: 3, goldwheat: 2, coppercorn: 1,
       emberberry: 3, amberonion: 1, violetsquash: 1, honeyroot: 2, brambleplum: 1, moonmelon: 2, velvetgrape: 0, starplumvine: 1,
@@ -80,13 +81,15 @@ export function applyShotState(state, shotName) {
     state.wildcaps = 2;
     state.basketGolden = 1;
     refreshDaySystems(state);
-    // Make the first order fulfilable so the board shows a green Fulfil button.
+    // Make two orders fulfilable so the board shows green Fulfil buttons at a glance.
     state.basket[state.orders[0].cropId] = Math.max(state.basket[state.orders[0].cropId], state.orders[0].qty);
+    state.basket[state.orders[2].cropId] = Math.max(state.basket[state.orders[2].cropId], state.orders[2].qty);
     state.tool = 'water';
     state.selectedCropId = 'emberberry';
     state.bee.bedIndex = 1;
-    state.gardener.x = 600;
-    state.gardener.y = 232;
+    // Centre-frame on the path between the top beds, watering into Bed 2.
+    state.gardener.x = 466;
+    state.gardener.y = 222;
     state.gardener.facing = 1;
     state.gardener.actionTimer = 10;
     state.message = 'Day 12 · Sun Season — watering Bed 2; rootlinks carry it to the neighbours.';
